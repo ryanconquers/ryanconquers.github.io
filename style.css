@@ -118,6 +118,10 @@ html:not(.js) .beats, html:not(.js) .beats + p { display: none; }
 #stage .nose { stroke: #935a38; stroke-width: 2.5; }
 #stage .mouth { fill: #7c2f2f; }
 #stage .teeth { fill: #ffffff; }
+#stage .tongue { fill: #e8788a; }
+#stage .lips { stroke: #6b2a26; stroke-width: 3; }
+#stage .lids { fill: var(--skin); }
+#stage .lashes { stroke: #1a0f0a; stroke-width: 3; }
 #stage .lenses { fill: #ffffff; opacity: .28; }
 #stage .glasses { stroke: #0b0b0b; stroke-width: 3; }
 #stage .neckLine { stroke: #a4683f; stroke-width: 18; }

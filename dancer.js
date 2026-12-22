@@ -151,7 +151,7 @@ buttons.forEach(button => button.addEventListener("click", () => {
   if (playing && same) return stop();
   style = button.dataset.style;
   start();
-  if (calm) draw(STILL[style], 0, 0, "aura");
+  if (calm) draw(STILL[style], 0, 0, "aura", STILL_FACE[style]);
 }));
 document.addEventListener("visibilitychange", () => { if (document.hidden && playing) stop(); });
 
@@ -197,6 +197,15 @@ const MOVES = {
   anime: [runA, runB, runA, runB, runA, runB, runA, runB, charge, charge, charge, charge, punch, guard, punch, guard],
   donghua: [seal, seal, sweep, sweep, glide, glide, glide, sweep]
 };
+// The feeling for each of those poses, in the same order
+const FACES = {
+  rap: ["chill", "chill", "cool", "hype", "chill", "cool", "cool", "cheeky"],
+  breakdance: ["fun", "hype", "fun", "hype", "wonder", "hype", "wonder", "hype", "dizzy", "dizzy", "dizzy", "dizzy", "cheeky", "cheeky", "cheeky", "fun"],
+  metal: ["scream", "headbang", "scream", "headbang", "scream", "headbang", "rock", "rock"],
+  anime: ["focused", "focused", "focused", "focused", "focused", "focused", "focused", "focused", "power", "power", "power", "power", "power", "sure", "power", "sure"],
+  donghua: ["peace", "peace", "breeze", "breeze", "wonder", "breeze", "breeze", "peace"]
+};
+const STILL_FACE = { rap: "cool", breakdance: "cheeky", metal: "rock", anime: "power", donghua: "peace" };
 const STILL = { rap: crossed, breakdance: freeze, metal: horns, anime: charge, donghua: seal };
 
 const mix = (a, b, t) => a + (b - a) * t;
@@ -214,8 +223,8 @@ function joint([x1, y1], [x2, y2], a, b, bend) {
 // Every layer of the drawing, from the back to the front
 const LAYERS = ["moon", "cloudBack", "aura", "auraCore", "speed", "mat", "hairBack", "scarf", "guitarBack", "armR", "stripeR", "sleeveR", "cuffR", "handR",
   "legR", "seamR", "shoeR", "legL", "seamL", "shoeL", "knees", "sword", "hilt", "robe", "body", "front", "trim", "guitar", "armL", "stripeL", "sleeveL", "cuffL",
-  "neckLine", "collar", "hairCap", "ears", "skull", "brows", "nose", "mouth", "teeth", "lenses", "eyes", "pupils", "glasses",
-  "spikes", "fringe", "shine", "hair", "hat", "peak", "band", "chain", "medal", "handL", "horn", "cloud"];
+  "neckLine", "collar", "spikes", "hairCap", "ears", "skull", "nose", "mouth", "teeth", "tongue", "lips", "lenses", "eyes", "pupils", "lids", "lashes", "glasses", "brows",
+  "fringe", "shine", "hair", "hat", "peak", "band", "chain", "medal", "handL", "horn", "cloud"];
 stage.innerHTML = LAYERS.map(name => `<path class="${name}"/>`).join("");
 const part = Object.fromEntries([...stage.querySelectorAll("path")].map(p => [p.getAttribute("class"), p]));
 const line = (...points) => "M" + points.map(p => p.map(v => v.toFixed(1)).join(" ")).join("L");
@@ -229,19 +238,37 @@ const FACE = {
   hairCap: "M-28,-4C-38,20 -27,43 2,44C29,45 37,20 28,-4Z",
   ears: "M-25,-4L-25,-5M25,-4L25,-5",
   skull: "M-24,8C-25,-12 -16,-33 0,-33C16,-33 25,-12 24,8C24,28 -24,28 -24,8Z",
-  brows: "M-18,8Q-12,12 -5,8M5,8Q12,13 18,9",
   nose: "M1,-7Q5,-13 -1,-14",
-  mouth: "M-12,-17Q0,-19 12,-17Q9,-28 0,-28Q-9,-28 -12,-17Z",
-  teeth: "M-10,-18Q0,-19 10,-18Q7,-23 0,-23Q-7,-23 -10,-18Z",
   lenses: "M-20,4L-4,4L-5,-9L-18,-9ZM20,4L4,4L5,-9L18,-9Z",
   glasses: "M-20,4L-4,4L-5,-9L-18,-9ZM20,4L4,4L5,-9L18,-9ZM-4,2Q0,4 4,2M-20,2L-26,1M20,2L26,1",
   fringe: "M-28,-2C-38,20 -27,45 4,46C31,46 37,20 28,-2C28,8 25,15 20,19C16,21 12,21 9,18C10,21 11,22 13,24C4,21 -1,13 -10,11C-8,13 -7,14 -6,16C-14,13 -23,9 -28,-2Z",
   shine: "M13,38Q-8,38 -20,20M20,32Q8,34 -4,24M24,24Q27,18 27,10"
 };
+// What the face is feeling. Lips are a thin line; mouth, teeth and tongue are for an open mouth.
+const BROWS = { relaxed: "M-18,8Q-12,12 -5,8M5,8Q12,13 18,9", raised: "M-18,7Q-12,9 -5,7M5,11Q12,17 19,12", high: "M-18,11Q-12,16 -5,12M5,12Q12,16 18,11", angry: "M-19,11Q-12,10 -4,5M4,5Q12,10 19,11" };
+const MOUTHS = {
+  grin: { mouth: "M-12,-17Q0,-19 12,-17Q9,-28 0,-28Q-9,-28 -12,-17Z", teeth: "M-10,-18Q0,-19 10,-18Q7,-23 0,-23Q-7,-23 -10,-18Z" },
+  laugh: { mouth: "M-13,-16Q0,-18 13,-16Q11,-31 0,-31Q-11,-31 -13,-16Z", teeth: "M-11,-17Q0,-18.5 11,-17Q9,-21 0,-21Q-9,-21 -11,-17Z", tongue: "M-6,-29Q0,-23 6,-29Q0,-32 -6,-29Z" },
+  shout: { mouth: "M-9,-16Q0,-14 9,-16Q13,-24 8,-30Q0,-33 -8,-30Q-13,-24 -9,-16Z", teeth: "M-8,-16.5Q0,-15 8,-16.5L8,-19Q0,-18 -8,-19Z", tongue: "M-6,-29Q0,-24 6,-29Q0,-32 -6,-29Z" },
+  tongueOut: { mouth: "M-12,-17Q0,-19 12,-17Q9,-27 0,-27Q-9,-27 -12,-17Z", teeth: "M-10,-18Q0,-19 10,-18Q8,-21 0,-21Q-8,-21 -10,-18Z", tongue: "M-5,-22Q0,-20 5,-22L5,-32Q0,-38 -5,-32Z" },
+  gritted: { mouth: "M-11,-17Q0,-16 11,-17Q12,-25 0,-26Q-12,-25 -11,-17Z", teeth: "M-9.5,-18Q0,-17 9.5,-18Q10,-24 0,-24.5Q-10,-24 -9.5,-18Z", lips: "M-9,-21L9,-21" },
+  smirk: { lips: "M-7,-21Q3,-24 11,-17" },
+  soft: { lips: "M-7,-20Q0,-25 7,-20" },
+  small: { mouth: "M-3.5,-20Q0,-17 3.5,-20Q3,-25 0,-25Q-3,-25 -3.5,-20Z" }
+};
+// Eyes can be open, half (sleepy lids), wide, happy (squeezed shut), calm (closed) or wink
+const LASHES = { happy: "M-16,-5Q-11.5,2 -7,-5M7,-5Q11.5,2 16,-5", calm: "M-16,-1Q-11.5,-6 -7,-1M7,-1Q11.5,-6 16,-1", wink: "M7,-5Q11.5,2 16,-5" };
+const FEELINGS = {
+  cool: ["raised", "half", "smirk"], chill: ["relaxed", "half", "soft"], hype: ["high", "open", "grin"],
+  fun: ["high", "open", "laugh"], dizzy: ["high", "happy", "laugh"], cheeky: ["raised", "wink", "grin"],
+  scream: ["angry", "wide", "shout"], headbang: ["angry", "happy", "gritted"], rock: ["angry", "happy", "tongueOut"],
+  focused: ["angry", "open", "gritted"], power: ["angry", "wide", "shout"], sure: ["angry", "open", "smirk"],
+  peace: ["relaxed", "calm", "soft"], wonder: ["high", "open", "small"], breeze: ["relaxed", "open", "soft"]
+};
 const place = (at, text) => text.replace(/(-?[\d.]+),(-?[\d.]+)/g, (_, r, u) => at(+r, +u).map(v => v.toFixed(1)).join(" "));
 const puff = (x, y, w) => `M${x - w} ${y}q0 ${-w * .3} ${w * .4} ${-w * .3}q${w * .15} ${-w * .4} ${w * .6} ${-w * .3}q${w * .3} ${-w * .1} ${w * .4} ${w * .2}q${w * .6} ${-w * .05} ${w * .6} ${w * .4}Z`;
 
-function draw(p, sway = 0, time = 0, effect = "") {
+function draw(p, sway = 0, time = 0, effect = "", feeling = FACES[style][0]) {
   const d = Object.fromEntries(LAYERS.map(name => [name, ""]));
   const { hip, neck } = p, is = name => style === name;
   // Two helpers that place things on the head and on the body, so that they turn with it
@@ -278,10 +305,16 @@ function draw(p, sway = 0, time = 0, effect = "") {
   d.body = line(neck, hip);
   d.neckLine = line(onBody(0, tall + 13), head);
   Object.keys(FACE).forEach(name => d[name] = place(onHead, FACE[name]));
+  const [brows, eyes, lips] = FEELINGS[feeling];
+  d.brows = place(onHead, BROWS[brows]);
+  Object.entries(MOUTHS[lips]).forEach(([name, path]) => d[name] = place(onHead, path));
   // The eyes look a little to one side, and blink now and then
-  const look = is("rap") ? -1.5 : is("anime") || is("metal") ? 1.5 : 0.5, open = time % 7 > 6.8 ? 0.2 : 2.2;
-  d.eyes = [-11.5, 11.5].map(r => line(onHead(r - 1.5, -2.5), onHead(r + 1.5, -2.5))).join("");
-  d.pupils = [-11.5, 11.5].map(r => line(onHead(r + look, -2.5 - open / 2), onHead(r + look, -2.5 + open / 2))).join("");
+  const blink = time % 7 > 6.8, look = is("rap") ? -1.5 : is("anime") ? 1.5 : 0.5, open = eyes === "wide" ? 1 : 2.2;
+  const seen = blink || eyes === "happy" || eyes === "calm" ? [] : eyes === "wink" ? [-11.5] : [-11.5, 11.5];
+  d.eyes = seen.map(r => line(onHead(r - 1.5, -2.5), onHead(r + 1.5, -2.5))).join("");
+  d.pupils = seen.map(r => line(onHead(r + look, -2.5 - open / 2), onHead(r + look, -2.5 + open / 2))).join("");
+  if (blink || LASHES[eyes]) d.lashes = place(onHead, LASHES[blink ? "calm" : eyes]);
+  if (eyes === "half" && !blink) d.lids = place(onHead, "M-18,3L-5,3L-5,-1.5L-18,-1.5ZM18,3L5,3L5,-1.5L18,-1.5Z");
 
   if (is("rap")) {
     // Puffer jacket, gold chain and a cap
@@ -366,12 +399,13 @@ function frame(now) {
   });
   if (style === "metal") now_.handR = [now_.handR[0], now_.handR[1] + Math.sin(beats * Math.PI * 4) * 14];
   const move = moveAt(n + (snap > 0.5 ? 1 : 0));
-  draw(now_, Math.sin(beats * Math.PI) * 0.8, beats, move === charge ? "aura" : move === guard ? "" : "speed");
+  const faces = FACES[style], feeling = faces[(n + (snap > 0.5 ? 1 : 0)) % faces.length];
+  draw(now_, Math.sin(beats * Math.PI) * 0.8, beats, move === charge ? "aura" : move === guard ? "" : "speed", feeling);
   if (visible) requestAnimationFrame(frame);
 }
 let visible = false;
 show();
-if (calm) draw(STILL[style], 0, 0, "aura");
+if (calm) draw(STILL[style], 0, 0, "aura", STILL_FACE[style]);
 else new IntersectionObserver(seen => {
   const was = visible;
   visible = seen.at(-1).isIntersecting;
