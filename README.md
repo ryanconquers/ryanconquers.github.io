@@ -7,7 +7,7 @@ A plain static website: no frameworks and no build step.
 - `images/` has the app screens and charts.
 - `style.css` holds the look of every page. The colours are at the top.
 - `motion.js` makes things slide and fade in as you scroll.
-- `dancer.js` has the dancer and the three beats on the home page. Change the x marks at the top to make your own beat.
+- `dancer.js` has the dancer and the five beats on the home page. Change the x marks at the top to make your own beat.
 - `servers.js` runs the moving blocks on the Cloud Optimus page.
 - `climate.js` draws the interactive chart on the climate page.
 

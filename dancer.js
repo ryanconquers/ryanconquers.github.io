@@ -28,6 +28,26 @@ const BEATS = {
     snare: "....x.......x...",
     hat:   "x...x...x...x...",
     riff:  [40, 40, 40, 0, 40, 40, 43, 0, 40, 40, 40, 0, 46, 0, 45, 43]
+  },
+  // These two are longer than one bar: each chord lasts 16 steps, and the tune runs over all of them
+  anime: {
+    bpm: 164, swing: 0,
+    kick:  "x..xx...x..xx.x.",
+    snare: "....x.......x...",
+    hat:   "x.x.x.x.x.x.x.x.",
+    strum: "x..x..x.x.x.x...",
+    chords: [[53, 57, 60], [55, 59, 62], [52, 55, 59], [57, 60, 64]],
+    lead:  [72, 0, 0, 76, 0, 0, 77, 0, 76, 0, 72, 0, 74, 0, 0, 0,   74, 0, 0, 79, 0, 0, 77, 0, 76, 0, 74, 0, 71, 0, 0, 0,
+            71, 0, 0, 74, 0, 0, 76, 0, 79, 0, 76, 0, 74, 0, 71, 0,   72, 0, 74, 0, 76, 0, 81, 0, 0, 0, 79, 0, 76, 0, 0, 0]
+  },
+  donghua: {
+    bpm: 84, swing: 0,
+    kick:  "x.........x.....",
+    wood:  "....x.......x.x.",
+    pluck: [50, 57, 62, 66, 69, 0, 66, 0, 74, 0, 71, 69, 66, 0, 64, 0,   47, 54, 59, 62, 66, 0, 62, 0, 71, 0, 69, 66, 64, 0, 62, 0,
+            43, 50, 55, 59, 62, 0, 66, 0, 69, 0, 71, 74, 76, 0, 74, 0,   45, 52, 57, 62, 64, 0, 69, 0, 71, 69, 66, 64, 62, 0, 0, 0],
+    flute: [0, 0, 0, 0, 0, 0, 0, 0, 78, 0, 0, 0, 76, 0, 0, 0,   74, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 71, 0, 74, 0,
+            78, 0, 0, 0, 0, 0, 76, 0, 0, 0, 0, 0, 83, 0, 81, 0,   76, 0, 0, 0, 0, 0, 0, 0, 74, 0, 0, 0, 0, 0, 0, 0]
   }
 };
 
@@ -75,20 +95,32 @@ function hiss(time, filter, frequency, loud, length) {
   source.connect(shape).connect(fade(time, loud, length));
   source.start(time, Math.random() * 0.5, length);
 }
-function playStep(n, time) {
-  const beat = BEATS[style], hit = row => beat[row]?.[n] === "x";
+function playStep(count, time) {
+  const beat = BEATS[style], n = count % 16;
+  const hit = row => beat[row]?.[n] === "x";
+  const note = row => beat[row]?.[count % beat[row].length];
+  const bend = (row, type, loud, length, from = 0) => { if (note(row)) tone(time, type, pitch(note(row) + from), pitch(note(row)), loud, length); };
   if (hit("kick")) tone(time, "sine", 150, 46, 1, 0.3);
   if (hit("snare")) { hiss(time, "bandpass", 1900, 0.9, 0.18); tone(time, "triangle", 220, 140, 0.5, 0.12); }
   if (hit("hat")) hiss(time, "highpass", 8000, 0.22, style === "metal" ? 0.3 : 0.05);
   if (hit("bell")) { tone(time, "square", 562, 560, 0.07, 0.16); tone(time, "square", 845, 843, 0.07, 0.16); }
-  if (beat.bass?.[n]) tone(time, "triangle", pitch(beat.bass[n]), pitch(beat.bass[n]), 0.7, 0.45);
-  if (beat.keys?.[n]) beat.keys[n].forEach(note => tone(time, "triangle", pitch(note), pitch(note), 0.09, 1.3));
+  if (hit("wood")) tone(time, "sine", 1150, 820, 0.22, 0.07);
+  bend("bass", "triangle", 0.7, 0.45);
+  bend("lead", "square", 0.13, 0.34, -1);
+  bend("pluck", "triangle", 0.42, 1.1, 0.7);
+  bend("flute", "sine", 0.24, 1.3, -1);
+  if (beat.keys?.[n]) beat.keys[n].forEach(key => tone(time, "triangle", pitch(key), pitch(key), 0.09, 1.3));
   if (beat.riff?.[n]) [0, 7, 12].forEach(up => tone(time, "sawtooth", pitch(beat.riff[n] + up), pitch(beat.riff[n] + up), 0.5, 0.24, drive));
+  if (hit("strum")) {
+    const chord = beat.chords[Math.floor(count / 16) % beat.chords.length];
+    chord.forEach(key => tone(time, "sawtooth", pitch(key), pitch(key), 0.05, 0.22));
+    tone(time, "triangle", pitch(chord[0] - 12), pitch(chord[0] - 12), 0.6, 0.2);
+  }
 }
 const stepLength = () => 60 / BEATS[style].bpm / 4;
 function schedule() {
   while (nextTime < audio.currentTime + 0.15) {
-    playStep(step % 16, nextTime + (step % 2 ? BEATS[style].swing * stepLength() : 0));
+    playStep(step, nextTime + (step % 2 ? BEATS[style].swing * stepLength() : 0));
     step++;
     nextTime += stepLength();
   }
@@ -119,7 +151,7 @@ buttons.forEach(button => button.addEventListener("click", () => {
   if (playing && same) return stop();
   style = button.dataset.style;
   start();
-  if (calm) draw(STILL[style]);
+  if (calm) draw(STILL[style], 0, 0, "aura");
 }));
 document.addEventListener("visibilitychange", () => { if (document.hidden && playing) stop(); });
 
@@ -146,14 +178,26 @@ const headspin = turn => {
 const rockUp = pose([200, 256], [208, 166], [216, 131], [286, 176], [204, 256], [116, 358], [284, 358], [1, -1, 1, 1]);
 const rockDown = pose([200, 262], [180, 176], [150, 194], [280, 196], [206, 266], [116, 358], [284, 358], [1, -1, 1, 1]);
 const horns = pose([200, 254], [198, 164], [192, 129], [300, 72], [204, 256], [116, 358], [284, 358], [1, -1, 1, 1]);
+// Anime: run, power up, punch
+const runA = pose([186, 232], [226, 156], [246, 128], [122, 150], [112, 180], [98, 304], [256, 350], [-1, -1, 1, 1]);
+const runB = pose([186, 226], [226, 150], [246, 122], [118, 160], [116, 184], [262, 346], [100, 310], [-1, -1, 1, 1]);
+const guard = pose([196, 246], [206, 158], [214, 123], [282, 150], [252, 194], [136, 358], [274, 358], [1, -1, 1, 1]);
+const charge = pose([200, 252], [200, 162], [200, 127], [136, 226], [264, 226], [132, 358], [268, 358], [1, -1, 1, -1]);
+const punch = pose([206, 252], [234, 170], [250, 139], [344, 152], [186, 214], [104, 356], [294, 358], [1, -1, 1, 1]);
+// Donghua: riding a flying sword
+const seal = pose([200, 228], [204, 140], [207, 105], [250, 150], [118, 196], [172, 322], [232, 322], [1, -1, 1, -1]);
+const sweep = pose([200, 230], [198, 142], [198, 107], [304, 118], [102, 128], [166, 322], [238, 322], [1, -1, 1, -1]);
+const glide = pose([190, 238], [216, 154], [232, 122], [318, 134], [112, 176], [152, 322], [240, 322], [1, -1, 1, -1]);
 
 // One pose for each beat. The dancer glides from each one to the next.
 const MOVES = {
   rap: [nod, flip(nod), nod, wave, flip(nod), nod, crossed, crossed],
   breakdance: [kickStep, gather, flip(kickStep), gather, floorIn, floorOut, floorIn, flip(floorOut), "spin", "spin", "spin", "spin", freeze, freeze, freeze, gather],
-  metal: [rockUp, rockDown, rockUp, rockDown, rockUp, rockDown, horns, horns]
+  metal: [rockUp, rockDown, rockUp, rockDown, rockUp, rockDown, horns, horns],
+  anime: [runA, runB, runA, runB, runA, runB, runA, runB, charge, charge, charge, charge, punch, guard, punch, guard],
+  donghua: [seal, seal, sweep, sweep, glide, glide, glide, sweep]
 };
-const STILL = { rap: crossed, breakdance: freeze, metal: horns };
+const STILL = { rap: crossed, breakdance: freeze, metal: horns, anime: charge, donghua: seal };
 
 const mix = (a, b, t) => a + (b - a) * t;
 const between = (a, b, t) => Object.fromEntries(Object.keys(a).map(key => [key, a[key].map((v, i) => mix(v, b[key][i], t))]));
@@ -167,47 +211,132 @@ function joint([x1, y1], [x2, y2], a, b, bend) {
   return { middle: [x1 + ux * along - uy * side, y1 + uy * along + ux * side], end: [x1 + ux * d, y1 + uy * d] };
 }
 
-stage.innerHTML = `<ellipse class="mat" cx="200" cy="368" rx="180" ry="13"/>` +
-  ["guitarBack", "armR", "handR", "legR", "shoeR", "legL", "shoeL", "body", "guitar", "neckLine", "hair", "skull", "shades", "hat", "armL", "handL", "horn"]
-    .map(name => `<path class="${name}"/>`).join("");
+// Every layer of the drawing, from the back to the front
+const LAYERS = ["moon", "cloudBack", "aura", "auraCore", "speed", "mat", "hairBack", "scarf", "guitarBack", "armR", "stripeR", "sleeveR", "cuffR", "handR",
+  "legR", "seamR", "shoeR", "legL", "seamL", "shoeL", "knees", "sword", "hilt", "robe", "body", "front", "trim", "guitar",
+  "neckLine", "collar", "hair", "skull", "eyes", "pupils", "shades", "hat", "peak", "band", "armL", "stripeL", "sleeveL", "cuffL", "chain", "medal", "handL", "horn", "cloud"];
+stage.innerHTML = LAYERS.map(name => `<path class="${name}"/>`).join("");
 const part = Object.fromEntries([...stage.querySelectorAll("path")].map(p => [p.getAttribute("class"), p]));
 const line = (...points) => "M" + points.map(p => p.map(v => v.toFixed(1)).join(" ")).join("L");
 const dot = p => line(p, [p[0] + 0.1, p[1]]);
 
-function draw(p, sway = 0) {
-  const { hip, neck, head } = p;
-  const upX = head[0] - neck[0], upY = head[1] - neck[1], long = Math.hypot(upX, upY) || 1, up = [upX / long, upY / long], right = [-up[1], up[0]];
-  const from = (point, r, u) => [point[0] + right[0] * r + up[0] * u, point[1] + right[1] * r + up[1] * u];
+const shape = (...points) => line(...points) + "Z";
+// Cloth or hair that waves in the wind
+const ribbon = (from, length, drop, size, time) => line(...Array.from({ length: 9 }, (_, i) => [from[0] - length * i / 8, from[1] + drop * i / 8 + Math.sin(time * 3 - i * 0.8) * i * size]));
+const puff = (x, y, w) => `M${x - w} ${y}q0 ${-w * .3} ${w * .4} ${-w * .3}q${w * .15} ${-w * .4} ${w * .6} ${-w * .3}q${w * .3} ${-w * .1} ${w * .4} ${w * .2}q${w * .6} ${-w * .05} ${w * .6} ${w * .4}Z`;
+
+function draw(p, sway = 0, time = 0, effect = "") {
+  const d = Object.fromEntries(LAYERS.map(name => [name, ""]));
+  const { hip, neck, head } = p, is = name => style === name;
+  // Two helpers that place things on the head and on the body, so that they turn with it
+  const frameOf = (from, to) => {
+    const x = to[0] - from[0], y = to[1] - from[1], long = Math.hypot(x, y) || 1, up = [x / long, y / long], right = [-up[1], up[0]];
+    return (r, u) => [from[0] + right[0] * r + up[0] * u, from[1] + right[1] * r + up[1] * u];
+  };
+  const onHead = frameOf(head, [head[0] * 2 - neck[0], head[1] * 2 - neck[1]]), onBody = frameOf(hip, neck), knees = [];
+  const tall = Math.hypot(neck[0] - hip[0], neck[1] - hip[1]);
+
   [["L", 0, 2], ["R", 1, 3]].forEach(([side, leg, arm]) => {
     const l = joint(hip, p["foot" + side], 70, 70, p.bend[leg]), a = joint(neck, p["hand" + side], 56, 54, p.bend[arm]);
-    part["leg" + side].setAttribute("d", line(hip, l.middle, l.end));
-    part["arm" + side].setAttribute("d", line(neck, a.middle, a.end));
-    part["hand" + side].setAttribute("d", dot(a.end));
+    const toward = (from, to, t) => [mix(from[0], to[0], t), mix(from[1], to[1], t)];
+    d["leg" + side] = line(hip, l.middle, l.end);
+    d["arm" + side] = line(neck, a.middle, a.end);
+    d["hand" + side] = dot(a.end);
+    knees.push(l.middle);
     // Shoes point outwards, and turn with the shin
     const sx = l.end[0] - l.middle[0], sy = l.end[1] - l.middle[1], s = Math.hypot(sx, sy) || 1;
-    const out = side === "L" ? 1 : -1, tx = sy / s * -out, ty = sx / s * out;
-    part["shoe" + side].setAttribute("d", line([l.end[0] - tx * 4, l.end[1] - ty * 4], [l.end[0] + tx * 20, l.end[1] + ty * 20]));
-    if (side === "L") {
-      const h = a.end;
-      part.horn.setAttribute("d", style === "metal" && h[1] < 120 ? line([h[0] - 7, h[1]], [h[0] - 10, h[1] - 24]) + line([h[0] + 7, h[1]], [h[0] + 10, h[1] - 24]) : "");
+    const out = side === "L" && !is("anime") || is("donghua") ? 1 : -1, facing = is("anime") ? -1 : out, tx = sy / s * -facing, ty = sx / s * facing;
+    d["shoe" + side] = line([l.end[0] - tx * 4, l.end[1] - ty * 4], [l.end[0] + tx * 20, l.end[1] + ty * 20]);
+    if (is("breakdance")) { d["stripe" + side] = d["arm" + side]; d["seam" + side] = d["leg" + side]; }
+    if (is("rap") || is("metal") || is("anime")) d["cuff" + side] = line(toward(a.middle, a.end, 0.62), toward(a.middle, a.end, is("metal") ? 0.72 : 0.66));
+    if (is("donghua")) {
+      // A wide sleeve that hangs from the wrist
+      const w = toward(a.middle, a.end, 0.86), swing = Math.sin(time * 2 + leg) * 7;
+      d["sleeve" + side] = shape(toward(neck, a.middle, 0.5), a.middle, w, [w[0] - 16 + swing, w[1] + 54], [a.middle[0] - 12 + swing, a.middle[1] + 34]);
     }
+    if (side === "L" && is("metal") && a.end[1] < 120) d.horn = line([a.end[0] - 7, a.end[1]], [a.end[0] - 10, a.end[1] - 24]) + line([a.end[0] + 7, a.end[1]], [a.end[0] + 10, a.end[1] - 24]);
   });
-  part.body.setAttribute("d", line(neck, hip));
-  part.neckLine.setAttribute("d", line(neck, head));
-  part.skull.setAttribute("d", dot(head));
-  part.shades.setAttribute("d", line(from(head, -13, -7), from(head, 13, -7)));
-  const metal = style === "metal";
-  part.hat.setAttribute("d", metal ? "" : line(from(head, -17, 14), from(head, 17, 14)) + line(from(head, -8, 24), from(head, 8, 24)));
-  part.hair.setAttribute("d", metal ? [-20, -10, 0, 10, 20].map(r => {
-    const top = from(head, r * 0.8, 18), tip = [top[0] + r * 0.7 + sway * 44, top[1] + 74 - Math.abs(sway) * 20];
-    return `M${top}Q${from(head, r * 1.7, 6)} ${tip}`;
-  }).join("") : "");
-  // The guitar hangs at the hip and points towards the left hand
-  if (metal) {
-    const g = [hip[0] + 4, hip[1] - 18], a = -0.62, c = Math.cos(a), s = Math.sin(a), at = (x, y) => [g[0] + x * c - y * s, g[1] + x * s + y * c];
-    part.guitar.setAttribute("d", line(at(22, -13), at(-72, -54), at(-34, 0), at(-72, 54), at(22, 13)) + "Z");
-    part.guitarBack.setAttribute("d", line(at(20, 0), at(136, 0)));
-  } else { part.guitar.setAttribute("d", ""); part.guitarBack.setAttribute("d", ""); }
+
+  d.mat = is("donghua") ? "" : "M20 368a180 13 0 1 0 360 0a180 13 0 1 0-360 0Z";
+  d.body = line(neck, hip);
+  d.neckLine = line(neck, head);
+  d.skull = dot(head);
+  const drawn = is("anime") || is("donghua");
+  if (drawn) {
+    const look = is("anime") ? 4 : 2;
+    d.eyes = [-9, 9].map(r => line(onHead(r + look, -6), onHead(r + look, 0))).join("");
+    d.pupils = [-9, 9].map(r => line(onHead(r + look + 1, -6), onHead(r + look + 1, -2))).join("");
+  } else d.shades = line(onHead(-13, -7), onHead(13, -7));
+
+  if (is("rap")) {
+    // Puffer jacket, gold chain and a cap
+    d.trim = [0.12, 0.38, 0.64].map(t => line(onBody(-29, tall * t), onBody(29, tall * t))).join("");
+    d.front = line(onBody(0, tall - 6), onBody(0, -22));
+    d.chain = `M${onBody(-15, tall + 6)}Q${onBody(sway * 8, tall - 74)} ${onBody(15, tall + 6)}`;
+    d.medal = dot(onBody(sway * 4, tall - 38));
+    d.hat = `M${onHead(-24, 5)}C${onHead(-24, 36)} ${onHead(24, 36)} ${onHead(24, 5)}Z`;
+    d.peak = line(onHead(-16, 6), onHead(-40, 3));
+  }
+  if (is("breakdance")) {
+    // Tracksuit, afro and a headband
+    d.trim = line(onBody(-20, tall - 26), onBody(20, tall - 26));
+    d.front = line(onBody(0, tall - 4), onBody(0, -22));
+    d.hat = line(onHead(-17, 14), onHead(17, 14)) + line(onHead(-8, 24), onHead(8, 24));
+    d.band = line(onHead(-21, 5), onHead(21, 5));
+  }
+  if (is("metal")) {
+    // Open denim vest, band shirt, ripped jeans and very long hair
+    d.front = line(onBody(0, tall), onBody(0, -14));
+    d.trim = shape(onBody(5, tall - 14), onBody(-9, tall - 40), onBody(0, tall - 40), onBody(-5, tall - 62), onBody(10, tall - 33), onBody(1, tall - 33));
+    d.knees = knees.map(dot).join("");
+    d.hair = [-20, -10, 0, 10, 20].map(r => {
+      const top = onHead(r * 0.8, 18), tip = [top[0] + r * 0.7 + sway * 44, top[1] + 74 - Math.abs(sway) * 20];
+      return `M${top}Q${onHead(r * 1.7, 6)} ${tip}`;
+    }).join("");
+    // The guitar hangs at the hip and points towards the left hand
+    const g = [hip[0] + 4, hip[1] - 18], c = Math.cos(-0.62), s = Math.sin(-0.62), at = (x, y) => [g[0] + x * c - y * s, g[1] + x * s + y * c];
+    d.guitar = shape(at(22, -13), at(-72, -54), at(-34, 0), at(-72, 54), at(22, 13));
+    d.guitarBack = line(at(20, 0), at(136, 0));
+  }
+  if (is("anime")) {
+    // School uniform with gold buttons, a long scarf and spiky hair
+    d.front = line(onBody(0, tall - 10), onBody(0, -24));
+    d.medal = [22, 44, 66, 88].map(u => dot(onBody(8, tall - u))).join("");
+    d.collar = line(onBody(-15, tall + 9), onBody(15, tall + 9));
+    const knot = onBody(-14, tall + 8);
+    d.scarf = ribbon(knot, 128, 4, 2.2, time) + ribbon(knot, 104, 34, 2, time + 1);
+    d.hat = shape(...[[-25, -8], [-46, 6], [-28, 9], [-44, 30], [-20, 25], [-22, 50], [-2, 31], [12, 54], [17, 28], [38, 36], [26, 12], [36, 4], [23, 2], [17, 9], [12, 1], [5, 11], [-3, 2], [-9, 11], [-17, 1]].map(([r, u]) => onHead(r, u)));
+    if (effect === "speed") d.speed = [44, 78, 112, 158, 206, 250, 292, 330].map((y, i) => {
+      const x = 460 - (time * 420 + i * 197) % 560;
+      return line([x, y], [x + 60 + i % 3 * 34, y]);
+    }).join("");
+    if (effect === "aura") {
+      const flame = (wide, high, seed) => shape(...Array.from({ length: 28 }, (_, i) => {
+        const turn = i / 28 * Math.PI * 2, far = (i % 2 ? 1.16 : 0.92) + Math.sin(Math.floor(time * 8) * 2.3 + i * seed) * 0.07;
+        return [200 + Math.cos(turn) * wide * far, Math.min(226 + Math.sin(turn) * high * far, 370)];
+      }));
+      d.aura = flame(150, 172, 5.1);
+      d.auraCore = flame(112, 138, 3.7);
+    }
+  }
+  if (is("donghua")) {
+    // Flowing robes, a topknot, and a sword to fly on
+    const wind = Math.sin(time * 2) * 8, hem = Math.max(p.footL[1], p.footR[1]) - 12, y = (p.footL[1] + p.footR[1]) / 2 + 17;
+    d.robe = shape(onBody(-26, 14), onBody(26, 14), [p.footR[0] + 18, hem], [200, hem + 5], [p.footL[0] - 30 + wind, hem], [p.footL[0] - 62 + wind, hem - 24]);
+    d.front = line(onBody(16, tall + 4), onBody(-10, tall - 48)) + line(onBody(-16, tall + 4), onBody(2, tall - 24));
+    d.trim = line(onBody(-24, 22), onBody(24, 22));
+    d.scarf = ribbon(onBody(-20, 20), 92, 40, 2.4, time);
+    d.hairBack = ribbon(onHead(-8, 6), 116, 44, 2.6, time) + ribbon(onHead(-8, -6), 100, 60, 2.4, time + 0.6) + ribbon(onHead(-8, 14), 92, 26, 2.6, time + 1);
+    d.hat = `M${onHead(-25, -8)}C${onHead(-30, 34)} ${onHead(28, 38)} ${onHead(25, 2)}Q${onHead(14, 10)} ${onHead(6, 16)}Q${onHead(-14, 8)} ${onHead(-15, -10)}Z` + line(onHead(-4, 27), onHead(-5, 40));
+    d.band = line(onHead(-11, 27), onHead(4, 28));
+    d.sword = shape([92, y - 9], [330, y - 9], [372, y], [330, y + 9], [92, y + 9]);
+    d.hilt = line([40, y], [84, y]) + line([88, y - 19], [88, y + 19]);
+    d.moon = "M122 142a108 108 0 1 0 216 0a108 108 0 1 0-216 0Z";
+    const drift = (start, speed) => 460 - (start + time * speed) % 560;
+    d.cloudBack = puff(drift(120, 16), 120, 40) + puff(drift(400, 16), 236, 46);
+    d.cloud = puff(drift(40, 46), 378, 62) + puff(drift(330, 46), 372, 50);
+  }
+  LAYERS.forEach(name => part[name].setAttribute("d", d[name]));
 }
 
 function frame(now) {
@@ -217,16 +346,21 @@ function frame(now) {
   const list = MOVES[style], spinning = list[n % list.length] === "spin" && list[(n + 1) % list.length] === "spin";
   const now_ = spinning ? headspin(beats * Math.PI) : between(moveAt(n), moveAt(n + 1), snap);
   const bounce = Math.sin(part * Math.PI) * (style === "rap" ? 9 : 4);
-  if (!spinning && now_.hip[1] > 215 && now_.neck[1] < now_.hip[1]) ["hip", "neck", "head", "handL", "handR"].forEach(key => {
+  if (style === "donghua") {
+    // Everything floats up and down together
+    const float = Math.sin(beats * Math.PI / 4) * 7;
+    ["hip", "neck", "head", "handL", "handR", "footL", "footR"].forEach(key => now_[key] = [now_[key][0], now_[key][1] + float]);
+  } else if (!spinning && now_.hip[1] > 215 && now_.neck[1] < now_.hip[1]) ["hip", "neck", "head", "handL", "handR"].forEach(key => {
     if (now_[key][1] < 330) now_[key] = [now_[key][0], now_[key][1] + bounce];
   });
   if (style === "metal") now_.handR = [now_.handR[0], now_.handR[1] + Math.sin(beats * Math.PI * 4) * 14];
-  draw(now_, Math.sin(beats * Math.PI) * 0.8);
+  const move = moveAt(n + (snap > 0.5 ? 1 : 0));
+  draw(now_, Math.sin(beats * Math.PI) * 0.8, beats, move === charge ? "aura" : move === guard ? "" : "speed");
   if (visible) requestAnimationFrame(frame);
 }
 let visible = false;
 show();
-if (calm) draw(STILL[style]);
+if (calm) draw(STILL[style], 0, 0, "aura");
 else new IntersectionObserver(seen => {
   const was = visible;
   visible = seen.at(-1).isIntersecting;

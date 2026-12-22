@@ -81,6 +81,8 @@ footer .small { color: inherit; }
 /* The band changes with the music */
 [data-style=rap] .home { --tone: #ad92ff; }
 [data-style=metal] .home { --tone: #111111; }
+[data-style=anime] .home { --tone: #ff6a55; }
+[data-style=donghua] .home { --tone: #63d8bd; }
 [data-style=metal] .home, [data-style=metal] header { color: var(--white); }
 [data-style=metal] .home a:hover { background: var(--white); color: var(--black); }
 .home::before { transition: background-color .3s; }
@@ -94,23 +96,75 @@ footer .small { color: inherit; }
 .beats [aria-pressed=true]::before { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); }
 html:not(.js) .beats, html:not(.js) .beats + p { display: none; }
 
-/* The dancer: every body part is a thick line */
-#stage { grid-column: 3 / -1; display: block; width: 100%; max-height: 74vh; overflow: visible; }
+/* The dancer: every body part is a thick line. Each kind of music has its own outfit. */
+#stage { grid-column: 3 / -1; display: block; width: 100%; max-height: 74vh; overflow: visible; --skin: #9a5a36; }
+[data-style=rap] #stage { --top: #ffffff; --arm: #e9e2fb; --leg: #1c1c1c; --shoe: #ff3d2e; --hat: #ff3d2e; }
+[data-style=breakdance] #stage { --top: #2b3fe0; --arm: #2b3fe0; --leg: #2b3fe0; --shoe: #ffffff; --hat: #111111; }
+[data-style=metal] #stage { --top: #3f6fb5; --arm: var(--skin); --leg: #9aa3ad; --shoe: #d7263d; }
+[data-style=anime] #stage { --top: #1b2350; --arm: #1b2350; --leg: #1b2350; --shoe: #ffffff; --hat: #111111; }
+[data-style=donghua] #stage { --top: #ffffff; --arm: #ffffff; --leg: #ffffff; --shoe: #14323a; --hat: #111111; }
 #stage path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 #stage .mat { fill: #c98b4e; }
-#stage .body { stroke: #ff5a1f; stroke-width: 52; }
-#stage .armL, #stage .armR { stroke: #ff5a1f; stroke-width: 24; }
-#stage .legL, #stage .legR { stroke: #2b3fe0; stroke-width: 30; }
-#stage .handL, #stage .handR { stroke: #9a5a36; stroke-width: 22; }
-#stage .skull { stroke: #9a5a36; stroke-width: 46; }
-#stage .neckLine { stroke: #9a5a36; stroke-width: 18; }
-#stage .horn { stroke: #9a5a36; stroke-width: 7; }
-#stage .shoeL, #stage .shoeR { stroke: #ffffff; stroke-width: 19; }
+#stage .body { stroke: var(--top); stroke-width: 52; }
+#stage .armL, #stage .armR { stroke: var(--arm); stroke-width: 24; }
+#stage .legL, #stage .legR { stroke: var(--leg); stroke-width: 30; }
+#stage .shoeL, #stage .shoeR { stroke: var(--shoe); stroke-width: 19; }
+#stage .handL, #stage .handR { stroke: var(--skin); stroke-width: 22; }
+#stage .skull { stroke: var(--skin); stroke-width: 46; }
+#stage .neckLine { stroke: var(--skin); stroke-width: 18; }
+#stage .horn { stroke: var(--skin); stroke-width: 7; }
 #stage .shades { stroke: #111111; stroke-width: 9; }
-#stage .hat { stroke: #111111; stroke-width: 22; }
-#stage .hair { stroke: #6b4a35; stroke-width: 9; }
+#stage .eyes { stroke: #ffffff; stroke-width: 11; }
+#stage .pupils { stroke: #111111; stroke-width: 7; }
+#stage .hat { stroke: var(--hat); stroke-width: 22; }
+#stage .stripeL, #stage .stripeR, #stage .seamL, #stage .seamR { stroke: #ffffff; stroke-width: 5; }
+
+[data-style=rap] #stage .body { stroke-width: 64; }
+[data-style=rap] #stage .armL, [data-style=rap] #stage .armR { stroke-width: 32; }
+[data-style=rap] #stage .legL, [data-style=rap] #stage .legR { stroke-width: 38; }
+[data-style=rap] #stage .shoeL, [data-style=rap] #stage .shoeR { stroke-width: 23; }
+[data-style=rap] #stage :is(.trim, .front, .cuffL, .cuffR) { stroke: #c9c4d6; stroke-width: 4; }
+[data-style=rap] #stage .cuffL, [data-style=rap] #stage .cuffR { stroke: #ffc400; stroke-width: 25; stroke-linecap: butt; }
+[data-style=rap] #stage .chain { stroke: #ffc400; stroke-width: 7; }
+[data-style=rap] #stage .medal { stroke: #ffc400; stroke-width: 22; }
+[data-style=rap] #stage .hat { fill: var(--hat); stroke-width: 6; }
+[data-style=rap] #stage .peak { stroke: #b3201a; stroke-width: 9; }
+
+[data-style=breakdance] #stage .trim { stroke: #ffffff; stroke-width: 9; }
+[data-style=breakdance] #stage .front { stroke: #1d2ca6; stroke-width: 4; }
+[data-style=breakdance] #stage .band { stroke: #ff3d2e; stroke-width: 9; }
+
+[data-style=metal] #stage .front { stroke: #f4f4f0; stroke-width: 24; stroke-linecap: butt; }
+[data-style=metal] #stage .trim { fill: #d7263d; }
+[data-style=metal] #stage .knees { stroke: var(--skin); stroke-width: 15; }
+[data-style=metal] #stage .cuffL, [data-style=metal] #stage .cuffR { stroke: #f4f4f0; stroke-width: 27; stroke-linecap: butt; }
+[data-style=metal] #stage .hair { stroke: #6b4a35; stroke-width: 9; }
 #stage .guitar { fill: #ff8fd8; stroke: #ff8fd8; stroke-width: 8; }
 #stage .guitarBack { stroke: #e4e4e0; stroke-width: 10; }
+
+[data-style=anime] #stage .speed { stroke: #ffffff; stroke-width: 6; }
+[data-style=anime] #stage .aura { fill: #ffe600; }
+[data-style=anime] #stage .auraCore { fill: #ffffff; }
+[data-style=anime] #stage .scarf { stroke: #ffe600; stroke-width: 17; }
+[data-style=anime] #stage .collar { stroke: #ffe600; stroke-width: 20; }
+[data-style=anime] #stage .front { stroke: #3a4683; stroke-width: 4; }
+[data-style=anime] #stage .medal { stroke: #ffc400; stroke-width: 8; }
+[data-style=anime] #stage .cuffL, [data-style=anime] #stage .cuffR { stroke: #ffc400; stroke-width: 24; stroke-linecap: butt; }
+[data-style=anime] #stage .hat { fill: var(--hat); stroke-width: 4; }
+
+[data-style=donghua] #stage .moon { fill: #d3fbee; }
+[data-style=donghua] #stage .cloudBack { fill: #ffffff; opacity: .55; }
+[data-style=donghua] #stage .cloud { fill: #ffffff; }
+[data-style=donghua] #stage .robe { fill: #ffffff; stroke: #ffffff; stroke-width: 6; }
+[data-style=donghua] #stage .sleeveL, [data-style=donghua] #stage .sleeveR { fill: #ffffff; stroke: #0e7c86; stroke-width: 4; }
+[data-style=donghua] #stage .front { stroke: #0e7c86; stroke-width: 7; }
+[data-style=donghua] #stage .trim { stroke: #0e7c86; stroke-width: 15; }
+[data-style=donghua] #stage .scarf { stroke: #0e7c86; stroke-width: 8; }
+[data-style=donghua] #stage .hairBack { stroke: #111111; stroke-width: 13; }
+[data-style=donghua] #stage .hat { fill: var(--hat); stroke-width: 6; }
+[data-style=donghua] #stage .band { stroke: #ffc400; stroke-width: 7; }
+[data-style=donghua] #stage .sword { fill: #eef6ff; stroke: #14323a; stroke-width: 3; }
+[data-style=donghua] #stage .hilt { stroke: #ffb300; stroke-width: 10; }
 
 /* THE MOVING BLOCKS on the Cloud Optimus page */
 main > .servers { margin-top: clamp(64px, 7vw, 104px) !important; }
