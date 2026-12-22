@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Aryan Yadav</title>
+<meta name="claude:search" content="A personal portfolio site for a student working towards quantitative risk research. The opening picture is an interactive chart of S&P 500 trading days drawn as falling dots, with a slider for Value at Risk and Expected Shortfall. Below are research, projects, experience and work in progress, on deep ink and pale ice blue with hot pink.">
+<meta name="description" content="Aryan Yadav: MBA.Tech student working towards quantitative risk research.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- 1. OPENING SCREEN: name, introduction and the interactive chart -->
+<header class="band ink" id="top">
+  <nav>
+    <a class="name" href="#top">Aryan Yadav</a>
+    <a href="#research">Research</a>
+    <a href="#projects">Projects</a>
+    <a href="#experience">Experience</a>
+    <a href="#progress">In progress</a>
+    <a href="https://github.com/ryanconquers">GitHub</a>
+    <a href="https://www.linkedin.com/in/aryanyadav001/">LinkedIn</a>
+  </nav>
+
+  <div class="intro">
+    <h1>I study how markets lose money.</h1>
+    <p>I'm Aryan, an Integrated MBA.Tech student in computer engineering and finance, working towards quantitative risk research. Each dot below is one S&amp;P 500 trading day. The pink ones are the days a risk model worries about.</p>
+  </div>
+
+  <figure>
+    <div class="plot">
+      <canvas id="chart" role="img" aria-label="Dot histogram of 1,254 S&amp;P 500 daily returns, December 2021 to December 2026, with the worst days highlighted"></canvas>
+      <div id="tip" hidden></div>
+    </div>
+    <div class="panel">
+      <div class="control">
+        <label for="level">Confidence level <output id="levelText" for="level">95%</output></label>
+        <input id="level" type="range" min="90" max="99.5" step="0.5" value="95">
+        <button id="replay" type="button">Replay the five years</button>
+      </div>
+      <p class="stat"><b id="var">1.65%</b>Value at Risk: the loss that was exceeded on only <span id="share">5%</span> of days</p>
+      <p class="stat"><b id="es">2.52%</b>Expected Shortfall: the average loss on those <span id="count">63</span> pink days</p>
+    </div>
+    <figcaption>Real data: 1,254 daily returns, 6 Dec 2021 to 3 Dec 2026, from <a href="https://github.com/ryanconquers/risk-research/tree/main/var-es">my risk-research repository</a>. Historical method. It describes the past and does not forecast.</figcaption>
+  </figure>
+</header>
+
+<main>
+
+<!-- 2. RESEARCH -->
+<section class="band" id="research">
+  <h2>Research</h2>
+  <div class="two">
+    <article>
+      <h3>Quantitative risk, a 90-day study</h3>
+      <p class="status">In progress, 7 Dec 2026 to 6 Mar 2027</p>
+      <p>I'm building a foundation in probability and market risk, in public. So far I've written historical VaR and Expected Shortfall for the S&amp;P 500 in Python. Next is the Nifty 50, and whether the two markets move together. That question is still open.</p>
+      <div class="days"><div id="dayBar"></div></div>
+      <p class="small" id="dayText">The study runs for 90 days.</p>
+      <a class="more" href="https://github.com/ryanconquers/risk-research">Read the notes and code</a>
+    </article>
+    <ul class="ticks">
+      <li class="done">Study risk factors, loss and historical VaR</li>
+      <li class="done">Collect five years of S&amp;P 500 and Nifty 50 closes</li>
+      <li class="done">Write down the research questions first</li>
+      <li>Clean both datasets and align trading dates</li>
+      <li>Compare performance and dependence</li>
+      <li>Test for lead and lag between the markets</li>
+      <li>Document methods, limitations and findings</li>
+    </ul>
+  </div>
+
+  <article class="regime">
+    <h3>Study notes on market regimes</h3>
+    <p class="status">Learning notes, in progress</p>
+    <p>My own learning notes, written to understand the ideas: what a market regime is, why index returns alone can't identify one, and why a confident model can still be wrong.</p>
+    <a class="more" href="https://github.com/ryanconquers/Quantified-Beta">Read my notes</a>
+  </article>
+</section>
+
+<!-- 3. PROJECTS (the list itself lives in script.js) -->
+<section class="band deep" id="projects">
+  <h2>Projects</h2>
+  <div id="projectList"></div>
+</section>
+
+<!-- 4. EXPERIENCE -->
+<section class="band" id="experience">
+  <h2>Experience</h2>
+  <div class="three">
+    <article>
+      <h3>Saiket Systems</h3>
+      <p class="status">Data science internship</p>
+      <p>Predicted customer churn on 7,043 telecom records. On held-out data the tuned random forest caught 80% of the customers who left, at 52% precision, so about half its warnings were false alarms.</p>
+      <a class="more" href="https://github.com/ryanconquers/Data-Science-Internship---Saiket-Systems">See the six notebooks</a>
+    </article>
+    <article>
+      <h3>Astitva</h3>
+      <p class="status">Scenario analyst</p>
+      <p>Compared modern temperature records with a 2,000-year climate reconstruction. The fitted trend steepens from 0.02 °C per decade before 1980 to 0.21 °C after it.</p>
+      <a class="more" href="https://github.com/ryanconquers/Astitva-Research">See the analysis and its limits</a>
+    </article>
+    <article>
+      <h3>FlyRank</h3>
+      <p class="status">Machine learning internship</p>
+      <p>Working through assignments on search ranking with anonymised data, built on the programme's starter repository. My latest piece is a task-framing exercise.</p>
+      <a class="more" href="https://github.com/ryanconquers/FlyrankAi_MLintern">See the workspace</a>
+    </article>
+  </div>
+</section>
+
+<!-- 5. IN PROGRESS: move an item out of here only once it is finished -->
+<section class="band pink" id="progress">
+  <h2>In progress, not finished</h2>
+  <ul class="four">
+    <li><b>QRD 2027 study</b>Research on margin and overnight risk in Indian index derivatives. Early stage, no results, nothing submitted yet</li>
+    <li><b>NPTEL Probability and Statistics</b>IIT Kharagpur course. Currently studying, in week 1</li>
+    <li><b>NISM Series VIII</b>Equity derivatives certification. Two of ten chapters done, exam not yet taken</li>
+    <li><b>CodeAlpha</b>Under way, not yet completed</li>
+  </ul>
+</section>
+</main>
+
+<!-- 6. FOOTER -->
+<footer class="band ink">
+  <p class="big">Read the code, the notes and the unfinished parts.</p>
+  <div class="links">
+    <a class="button" href="https://www.linkedin.com/in/aryanyadav001/">Connect on LinkedIn</a>
+    <a class="button plain" href="https://github.com/ryanconquers">See my GitHub</a>
+  </div>
+  <p class="small">Aryan Yadav. Nothing here is investment advice.</p>
+</footer>
+
+<script src="data.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
