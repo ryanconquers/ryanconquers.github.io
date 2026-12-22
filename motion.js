@@ -15,7 +15,7 @@ document.querySelectorAll(".prose > *:not(.bars), .also li, .table li, .facts > 
     const place = [...item.parentElement.children].indexOf(item);
     if (item.matches("li, .facts > div, .pair figure")) item.style.setProperty("--wait", Math.min(place * 0.06, 0.4) + "s");
   });
-document.querySelectorAll(".facts, .next, .row, footer").forEach(item => item.classList.add("line"));
+document.querySelectorAll(".facts, .next, .row").forEach(item => item.classList.add("line"));
 
 // 3. Add the class "in" when something scrolls into view, which lets it move to its place
 const watcher = new IntersectionObserver(seen => {

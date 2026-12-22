@@ -1,4 +1,4 @@
-// The moving blocks on the home page. Each block is a job, and its height is the job's size.
+// The moving blocks on the Cloud Optimus page. Each block is a job, and its height is the job's size.
 // The sizes come from the run saved in the Cloud Optimus repository (results.json).
 const JOBS = [94, 92, 78, 76, 75, 68, 68, 55, 37, 32, 24, 18, 14, 5, 4];
 // One perfect answer: the server (0 to 3) for each job. Every server ends up with 185.
@@ -6,7 +6,6 @@ const BEST = [1, 3, 0, 2, 0, 2, 1, 3, 2, 0, 3, 1, 3, 1, 2];
 
 const box = document.getElementById("servers");
 const text = document.getElementById("serversText");
-const link = '<a href="work/cloud-optimus.html">Cloud Optimus</a>';
 const wait = ms => new Promise(done => setTimeout(done, ms));
 
 const blocks = JOBS.map(size => {
@@ -49,7 +48,7 @@ function place(plan, count = JOBS.length) {
   });
 }
 
-const finish = () => text.innerHTML = `Seven jobs move, and all four servers carry 185. From ${link}.`;
+const finish = () => text.innerHTML = `Seven jobs move, and all four servers carry 185.`;
 let round = 0;
 async function play() {
   const mine = ++round, plan = greedy();
@@ -74,4 +73,6 @@ async function play() {
 
 document.getElementById("again").addEventListener("click", play);
 if (matchMedia("(prefers-reduced-motion: reduce)").matches) { place(BEST); finish(); }
-else play();
+else new IntersectionObserver((seen, watcher) => {
+  if (seen[0].isIntersecting) { watcher.disconnect(); play(); }
+}, { threshold: 0.6 }).observe(box);

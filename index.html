@@ -8,14 +8,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Modak&display=swap">
+<link rel="stylesheet" href="style.css?v=7">
 <script>
   // Turns the animations on. "arrived" means the browser is already sliding a picture between two pages.
   document.documentElement.classList.add("js");
   addEventListener("pagereveal", e => { if (e.viewTransition) document.documentElement.classList.add("arrived"); });
 </script>
-<script src="motion.js?v=6" defer onerror="document.documentElement.classList.remove('js')"></script>
+<script src="motion.js?v=7" defer onerror="document.documentElement.classList.remove('js')"></script>
 </head>
 <body>
 <header>
@@ -30,42 +30,51 @@
 <main>
 <section class="hello home">
   <div>
-    <h1>I’m Aryan. I study engineering and finance, and build things where the two meet.</h1>
-    <p>Third year of a B.Tech and MBA at NMIMS. <a href="about.html">More about me</a></p>
+    <h1>I’m Aryan.</h1>
+    <p>I study engineering and finance, and build things where the two meet. Third year of a B.Tech and MBA at NMIMS. <a href="about.html">More about me</a></p>
+    <div class="beats">
+      <button type="button" data-style="rap">Rap</button>
+      <button type="button" data-style="breakdance">Breakdance</button>
+      <button type="button" data-style="metal">Metal</button>
+    </div>
+    <p class="small">Pick one. It plays sound.</p>
   </div>
-  <figure class="servers">
-    <div id="servers" role="img" aria-label="Fifteen jobs shared between four servers so that every server carries the same load of 185"></div>
-    <figcaption><span id="serversText">15 jobs shared between 4 servers, from <a href="work/cloud-optimus.html">Cloud Optimus</a>.</span> <button id="again" type="button">Play again</button></figcaption>
-  </figure>
+  <svg id="stage" viewBox="0 20 400 365" role="img" aria-label="A cartoon dancer moving to the beat"></svg>
 </section>
 <section class="grid" id="work">
-  <a class="card first" href="work/climate.html">
-    <span class="shot white"><img src="images/climate-history.webp" width="1600" height="900" alt="Reconstructed global temperature from year 1 to 2000, with a sharp rise at the end" style="view-transition-name: climate"></span>
+  <a class="card climate" href="work/climate.html">
+    <i class="record"></i>
+    <span class="shot"><img src="images/climate-history.webp" width="1600" height="900" alt="Reconstructed global temperature from year 1 to 2000, with a sharp rise at the end" style="view-transition-name: climate"></span>
     <strong>Two thousand years of temperature</strong>
     <span>Finding where the warming trend changes</span>
   </a>
-  <a class="card" href="work/cloud-optimus.html">
-    <span class="shot black"><img src="images/cloud-results.webp" width="1600" height="900" alt="Cloud Optimus dashboard comparing the results of five algorithms" loading="lazy" style="view-transition-name: cloud-optimus"></span>
+  <a class="card cloud-optimus" href="work/cloud-optimus.html">
+    <i class="record"></i>
+    <span class="shot"><img src="images/cloud-results.webp" width="1600" height="900" alt="Cloud Optimus dashboard comparing the results of five algorithms" loading="lazy" style="view-transition-name: cloud-optimus"></span>
     <strong>Cloud Optimus</strong>
     <span>Five ways to share work between servers</span>
   </a>
-  <a class="card" href="work/signalalpha.html">
-    <span class="shot black"><img src="images/signalalpha-charts.webp" width="1600" height="900" alt="Four SignalAlpha charts showing price, returns and frequency spectrum before and after an event" loading="lazy" style="view-transition-name: signalalpha"></span>
+  <a class="card signalalpha" href="work/signalalpha.html">
+    <i class="record"></i>
+    <span class="shot"><img src="images/signalalpha-charts.webp" width="1600" height="900" alt="Four SignalAlpha charts showing price, returns and frequency spectrum before and after an event" loading="lazy" style="view-transition-name: signalalpha"></span>
     <strong>SignalAlpha</strong>
     <span>Looking for cycles in market prices</span>
   </a>
-  <a class="card" href="work/finsight.html">
-    <span class="shot grey"><img src="images/finsight-app.webp" width="1600" height="900" alt="FinSight overview screen" loading="lazy" style="view-transition-name: finsight"></span>
+  <a class="card finsight" href="work/finsight.html">
+    <i class="record"></i>
+    <span class="shot"><img src="images/finsight-app.webp" width="1600" height="900" alt="FinSight overview screen" loading="lazy" style="view-transition-name: finsight"></span>
     <strong>FinSight</strong>
     <span>Company ratios you can trace to the source</span>
   </a>
-  <a class="card" href="work/tradequest.html">
-    <span class="shot black"><img src="images/tradequest-market.webp" width="1600" height="900" alt="TradeQuest market screen listing Indian stocks with buy and sell buttons" loading="lazy" style="view-transition-name: tradequest"></span>
+  <a class="card tradequest" href="work/tradequest.html">
+    <i class="record"></i>
+    <span class="shot"><img src="images/tradequest-market.webp" width="1600" height="900" alt="TradeQuest market screen listing Indian stocks with buy and sell buttons" loading="lazy" style="view-transition-name: tradequest"></span>
     <strong>TradeQuest</strong>
     <span>A trading desk for practice money</span>
   </a>
-  <a class="card" href="work/churn.html">
-    <span class="shot white"><img src="images/churn-tenure.webp" width="1600" height="900" alt="Number of customers by months of service, showing that most who leave do so early" loading="lazy" style="view-transition-name: churn"></span>
+  <a class="card churn" href="work/churn.html">
+    <i class="record"></i>
+    <span class="shot"><img src="images/churn-tenure.webp" width="1600" height="900" alt="Number of customers by months of service, showing that most who leave do so early" loading="lazy" style="view-transition-name: churn"></span>
     <strong>Which customers leave?</strong>
     <span>Predicting churn for a telecom company</span>
   </a>
@@ -82,6 +91,6 @@
   <p>Want to talk about a project or a role? <a href="https://www.linkedin.com/in/aryanyadav001/">Message me on LinkedIn</a>.</p>
   <p class="small">Aryan Yadav, Pune</p>
 </footer>
-<script src="servers.js?v=6"></script>
+<script src="dancer.js?v=7"></script>
 </body>
 </html>
