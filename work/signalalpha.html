@@ -8,7 +8,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="../style.css?v=5">
+<link rel="stylesheet" href="../style.css?v=6">
+<script>
+  // Turns the animations on. "arrived" means the browser is already sliding a picture between two pages.
+  document.documentElement.classList.add("js");
+  addEventListener("pagereveal", e => { if (e.viewTransition) document.documentElement.classList.add("arrived"); });
+</script>
+<script src="../motion.js?v=6" defer onerror="document.documentElement.classList.remove('js')"></script>
 </head>
 <body>
 <header>
@@ -26,10 +32,10 @@
   <p>A price chart shows what happened. SignalAlpha breaks the daily returns into waves of different lengths to see whether any cycle stands out, and whether it changes after a shock.</p>
 </section>
 <figure class="cover">
-  <span class="shot black"><img src="../images/signalalpha-charts.webp" width="1570" height="1390" alt="Six SignalAlpha charts showing price, returns, frequency spectrum and trend before and after an event" style="view-transition-name: signalalpha"></span>
-  <figcaption>Before and after an event: price and returns, the frequency spectrum, and the filtered trend. These prices are simulated.</figcaption>
+  <span class="shot black"><img src="../images/signalalpha-charts.webp" width="1600" height="900" alt="Four SignalAlpha charts showing price, returns and frequency spectrum before and after an event" style="view-transition-name: signalalpha"></span>
+  <figcaption>Before and after an event: price and returns on top, the frequency spectrum below. These prices are simulated.</figcaption>
 </figure>
-<dl class="facts"><div><dt>Tools</dt><dd>Python, NumPy, Streamlit, Plotly</dd></div><div><dt>Status</dt><dd>Working prototype</dd></div><div><dt>Code</dt><dd><a href="https://github.com/ryanconquers/SignalAlpha">See it on GitHub</a></dd></div></dl>
+<dl class="facts"><div><dt>Type</dt><dd>Personal project</dd></div><div><dt>Tools</dt><dd>Python, NumPy, Streamlit, Plotly</dd></div><div><dt>Status</dt><dd>Working prototype</dd></div><div><dt>Code</dt><dd><a href="https://github.com/ryanconquers/SignalAlpha">See it on GitHub</a></dd></div></dl>
 <section class="prose">
   <h2>How it works</h2>
   <p>The app has two parts. The first downloads Indian and US stock prices from Yahoo Finance. The second studies four events from the 2024 Israel–Iran conflict across assets such as oil, gold and the Nifty, using simulated prices for each one.</p>

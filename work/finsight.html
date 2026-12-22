@@ -8,7 +8,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="../style.css?v=5">
+<link rel="stylesheet" href="../style.css?v=6">
+<script>
+  // Turns the animations on. "arrived" means the browser is already sliding a picture between two pages.
+  document.documentElement.classList.add("js");
+  addEventListener("pagereveal", e => { if (e.viewTransition) document.documentElement.classList.add("arrived"); });
+</script>
+<script src="../motion.js?v=6" defer onerror="document.documentElement.classList.remove('js')"></script>
 </head>
 <body>
 <header>
@@ -26,10 +32,10 @@
   <p>FinSight takes company statements and calculates growth, margins, cash flow and debt ratios. Every result keeps a link to the reported numbers behind it.</p>
 </section>
 <figure class="cover">
-  <span class="shot grey"><img src="../images/finsight-app.webp" width="1800" height="640" alt="FinSight overview screen" style="view-transition-name: finsight"></span>
+  <span class="shot grey"><img src="../images/finsight-app.webp" width="1600" height="900" alt="FinSight overview screen" style="view-transition-name: finsight"></span>
   <figcaption>The overview screen. It stays empty until real, sourced statements are added.</figcaption>
 </figure>
-<dl class="facts"><div><dt>Tools</dt><dd>Python, FastAPI, SQLite, Next.js</dd></div><div><dt>Status</dt><dd>Early stage, no company data yet</dd></div><div><dt>Code</dt><dd><a href="https://github.com/ryanconquers/FinSight-Financial-Statement-Intelligence-Performance-Analytics-Platform">See it on GitHub</a></dd></div></dl>
+<dl class="facts"><div><dt>Type</dt><dd>Personal project</dd></div><div><dt>Tools</dt><dd>Python, FastAPI, SQLite, Next.js</dd></div><div><dt>Status</dt><dd>Early stage, no company data yet</dd></div><div><dt>Code</dt><dd><a href="https://github.com/ryanconquers/FinSight-Financial-Statement-Intelligence-Performance-Analytics-Platform">See it on GitHub</a></dd></div></dl>
 <section class="prose">
   <h2>Three rules</h2>
   <ul class="rules">

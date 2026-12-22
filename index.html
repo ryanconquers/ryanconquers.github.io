@@ -9,7 +9,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
+<script>
+  // Turns the animations on. "arrived" means the browser is already sliding a picture between two pages.
+  document.documentElement.classList.add("js");
+  addEventListener("pagereveal", e => { if (e.viewTransition) document.documentElement.classList.add("arrived"); });
+</script>
+<script src="motion.js?v=6" defer onerror="document.documentElement.classList.remove('js')"></script>
 </head>
 <body>
 <header>
@@ -22,34 +28,46 @@
   </nav>
 </header>
 <main>
-<section class="hello">
-  <h1>I’m Aryan. I study engineering and finance, and build things where the two meet.</h1>
-  <p>Third year of a B.Tech and MBA at NMIMS. <a href="about.html">More about me</a></p>
+<section class="hello home">
+  <div>
+    <h1>I’m Aryan. I study engineering and finance, and build things where the two meet.</h1>
+    <p>Third year of a B.Tech and MBA at NMIMS. <a href="about.html">More about me</a></p>
+  </div>
+  <figure class="servers">
+    <div id="servers" role="img" aria-label="Fifteen jobs shared between four servers so that every server carries the same load of 185"></div>
+    <figcaption><span id="serversText">15 jobs shared between 4 servers, from <a href="work/cloud-optimus.html">Cloud Optimus</a>.</span> <button id="again" type="button">Play again</button></figcaption>
+  </figure>
 </section>
 <section class="grid" id="work">
-  <a class="card full first" href="work/climate.html">
-    <span class="shot white"><img src="images/climate-history.webp" width="1800" height="832" alt="Reconstructed global temperature from year 1 to 2000, with a sharp rise at the end" style="view-transition-name: climate"></span>
-    <strong>Two thousand years of temperature</strong> <span>Finding where the warming trend changes</span>
+  <a class="card first" href="work/climate.html">
+    <span class="shot white"><img src="images/climate-history.webp" width="1600" height="900" alt="Reconstructed global temperature from year 1 to 2000, with a sharp rise at the end" style="view-transition-name: climate"></span>
+    <strong>Two thousand years of temperature</strong>
+    <span>Finding where the warming trend changes</span>
   </a>
-  <a class="card left" href="work/cloud-optimus.html">
-    <span class="shot black"><img src="images/cloud-results.webp" width="1800" height="1012" alt="Cloud Optimus dashboard comparing the results of five algorithms" loading="lazy" style="view-transition-name: cloud-optimus"></span>
-    <strong>Cloud Optimus</strong> <span>Five ways to share work between servers</span>
+  <a class="card" href="work/cloud-optimus.html">
+    <span class="shot black"><img src="images/cloud-results.webp" width="1600" height="900" alt="Cloud Optimus dashboard comparing the results of five algorithms" loading="lazy" style="view-transition-name: cloud-optimus"></span>
+    <strong>Cloud Optimus</strong>
+    <span>Five ways to share work between servers</span>
   </a>
-  <a class="card right" href="work/signalalpha.html">
-    <span class="shot black"><img src="images/signalalpha-charts.webp" width="1570" height="1390" alt="Six SignalAlpha charts showing price, returns, frequency spectrum and trend before and after an event" loading="lazy" style="view-transition-name: signalalpha"></span>
-    <strong>SignalAlpha</strong> <span>Looking for cycles in market prices</span>
+  <a class="card" href="work/signalalpha.html">
+    <span class="shot black"><img src="images/signalalpha-charts.webp" width="1600" height="900" alt="Four SignalAlpha charts showing price, returns and frequency spectrum before and after an event" loading="lazy" style="view-transition-name: signalalpha"></span>
+    <strong>SignalAlpha</strong>
+    <span>Looking for cycles in market prices</span>
   </a>
-  <a class="card full" href="work/finsight.html">
-    <span class="shot grey"><img src="images/finsight-app.webp" width="1800" height="640" alt="FinSight overview screen" loading="lazy" style="view-transition-name: finsight"></span>
-    <strong>FinSight</strong> <span>Company ratios you can trace to the source</span>
+  <a class="card" href="work/finsight.html">
+    <span class="shot grey"><img src="images/finsight-app.webp" width="1600" height="900" alt="FinSight overview screen" loading="lazy" style="view-transition-name: finsight"></span>
+    <strong>FinSight</strong>
+    <span>Company ratios you can trace to the source</span>
   </a>
-  <a class="card left" href="work/tradequest.html">
-    <span class="shot black"><img src="images/tradequest-market.webp" width="1800" height="875" alt="TradeQuest market screen listing Indian stocks with buy and sell buttons" loading="lazy" style="view-transition-name: tradequest"></span>
-    <strong>TradeQuest</strong> <span>A trading desk for practice money</span>
+  <a class="card" href="work/tradequest.html">
+    <span class="shot black"><img src="images/tradequest-market.webp" width="1600" height="900" alt="TradeQuest market screen listing Indian stocks with buy and sell buttons" loading="lazy" style="view-transition-name: tradequest"></span>
+    <strong>TradeQuest</strong>
+    <span>A trading desk for practice money</span>
   </a>
-  <a class="card right" href="work/churn.html">
-    <span class="shot white"><img src="images/churn-tenure.webp" width="1800" height="1125" alt="Number of customers by months of service, showing that most who leave do so early" loading="lazy" style="view-transition-name: churn"></span>
-    <strong>Which customers leave?</strong> <span>Predicting churn for a telecom company</span>
+  <a class="card" href="work/churn.html">
+    <span class="shot white"><img src="images/churn-tenure.webp" width="1600" height="900" alt="Number of customers by months of service, showing that most who leave do so early" loading="lazy" style="view-transition-name: churn"></span>
+    <strong>Which customers leave?</strong>
+    <span>Predicting churn for a telecom company</span>
   </a>
 </section>
 <section class="also">
@@ -64,5 +82,6 @@
   <p>Want to talk about a project or a role? <a href="https://www.linkedin.com/in/aryanyadav001/">Message me on LinkedIn</a>.</p>
   <p class="small">Aryan Yadav, Pune</p>
 </footer>
+<script src="servers.js?v=6"></script>
 </body>
 </html>

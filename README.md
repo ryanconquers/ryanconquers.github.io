@@ -6,8 +6,10 @@ A plain static website: no frameworks and no build step.
 - `work/` has one page for each project.
 - `images/` has the app screens and charts.
 - `style.css` holds the look of every page. The colours are at the top.
+- `motion.js` makes things slide and fade in as you scroll.
+- `servers.js` runs the moving blocks on the home page.
 - `climate.js` draws the interactive chart on the climate page.
 
 To see it on your computer, open `index.html` in a browser.
 
-After changing `style.css`, raise the number after `?v=` in every page. Browsers keep old copies of files, and a new number makes them fetch the new ones.
+After changing `style.css` or a `.js` file, raise the number after `?v=` in every page. Browsers keep old copies of files, and a new number makes them fetch the new ones.

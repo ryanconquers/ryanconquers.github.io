@@ -8,7 +8,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="../style.css?v=5">
+<link rel="stylesheet" href="../style.css?v=6">
+<script>
+  // Turns the animations on. "arrived" means the browser is already sliding a picture between two pages.
+  document.documentElement.classList.add("js");
+  addEventListener("pagereveal", e => { if (e.viewTransition) document.documentElement.classList.add("arrived"); });
+</script>
+<script src="../motion.js?v=6" defer onerror="document.documentElement.classList.remove('js')"></script>
 </head>
 <body>
 <header>
@@ -26,7 +32,7 @@
   <p>I compared 86 years of modern temperature records with a 2,000-year reconstruction, and tested whether the modern trend really changes speed.</p>
 </section>
 <figure class="cover">
-  <span class="shot white"><img src="../images/climate-history.webp" width="1800" height="832" alt="Reconstructed global temperature from year 1 to 2000, with a sharp rise at the end" style="view-transition-name: climate"></span>
+  <span class="shot white"><img src="../images/climate-history.webp" width="1600" height="900" alt="Reconstructed global temperature from year 1 to 2000, with a sharp rise at the end" style="view-transition-name: climate"></span>
   <figcaption>Median of the PAGES2k reconstruction, with its 95% range in grey. Values are relative to the 1961–1990 average.</figcaption>
 </figure>
 <dl class="facts"><div><dt>Where</dt><dd>Astitva, as quantitative researcher</dd></div><div><dt>Tools</dt><dd>Python, pandas, statsmodels</dd></div><div><dt>Data</dt><dd>Our World in Data, PAGES2k</dd></div><div><dt>Code</dt><dd><a href="https://github.com/ryanconquers/Astitva-Research">See it on GitHub</a></dd></div></dl>
@@ -58,6 +64,6 @@
   <p>Want to talk about a project or a role? <a href="https://www.linkedin.com/in/aryanyadav001/">Message me on LinkedIn</a>.</p>
   <p class="small">Aryan Yadav, Pune</p>
 </footer>
-<script src="../climate.js?v=5"></script>
+<script src="../climate.js?v=6"></script>
 </body>
 </html>

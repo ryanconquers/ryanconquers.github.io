@@ -40,5 +40,25 @@ function draw() {
     line(x(split + 1), y(after.at(split + 1)), x(2025), y(after.at(2025)), "trend");
 }
 
+// When the chart first comes into view, the split slides from 1950 to the best year, 1976
+let touched = false;
+function sweep() {
+  const start = performance.now();
+  (function step(now) {
+    if (touched) return;
+    const t = Math.min(Math.max((now - start) / 1800, 0), 1);
+    slider.value = 1950 + 26 * (1 - (1 - t) ** 3);
+    draw();
+    if (t < 1) requestAnimationFrame(step);
+  })(start);
+}
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  new IntersectionObserver((seen, watcher) => {
+    if (seen[0].isIntersecting) { watcher.disconnect(); if (!touched) sweep(); }
+  }, { threshold: 0.6 }).observe(chart);
+}
+
+slider.addEventListener("pointerdown", () => touched = true);
+slider.addEventListener("keydown", () => touched = true);
 slider.addEventListener("input", draw);
 new ResizeObserver(draw).observe(chart);
