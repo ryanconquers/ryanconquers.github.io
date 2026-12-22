@@ -173,7 +173,7 @@ const floorIn = pose([200, 286], [168, 216], [160, 180], [112, 352], [262, 262],
 const freeze = pose([228, 208], [196, 286], [230, 320], [158, 356], [276, 268], [150, 106], [322, 142], [-1, 1, -1, 1]);
 const headspin = turn => {
   const swing = Math.cos(turn) * 118;
-  return pose([200, 206], [200, 296], [200, 330], [142, 354], [258, 354], [200 - swing, 112 + Math.sin(turn) * 14], [200 + swing, 112 - Math.sin(turn) * 14], [1, -1, 1, -1]);
+  return pose([200, 192], [200, 282], [200, 316], [142, 354], [258, 354], [200 - swing, 98 + Math.sin(turn) * 14], [200 + swing, 98 - Math.sin(turn) * 14], [1, -1, 1, -1]);
 };
 const rockUp = pose([200, 256], [208, 166], [216, 131], [286, 176], [204, 256], [116, 358], [284, 358], [1, -1, 1, 1]);
 const rockDown = pose([200, 262], [180, 176], [150, 194], [280, 196], [206, 266], [116, 358], [284, 358], [1, -1, 1, 1]);
@@ -213,8 +213,9 @@ function joint([x1, y1], [x2, y2], a, b, bend) {
 
 // Every layer of the drawing, from the back to the front
 const LAYERS = ["moon", "cloudBack", "aura", "auraCore", "speed", "mat", "hairBack", "scarf", "guitarBack", "armR", "stripeR", "sleeveR", "cuffR", "handR",
-  "legR", "seamR", "shoeR", "legL", "seamL", "shoeL", "knees", "sword", "hilt", "robe", "body", "front", "trim", "guitar",
-  "neckLine", "collar", "hair", "skull", "eyes", "pupils", "shades", "hat", "peak", "band", "armL", "stripeL", "sleeveL", "cuffL", "chain", "medal", "handL", "horn", "cloud"];
+  "legR", "seamR", "shoeR", "legL", "seamL", "shoeL", "knees", "sword", "hilt", "robe", "body", "front", "trim", "guitar", "armL", "stripeL", "sleeveL", "cuffL",
+  "neckLine", "collar", "hairCap", "ears", "skull", "brows", "nose", "mouth", "teeth", "lenses", "eyes", "pupils", "glasses",
+  "spikes", "fringe", "shine", "hair", "hat", "peak", "band", "chain", "medal", "handL", "horn", "cloud"];
 stage.innerHTML = LAYERS.map(name => `<path class="${name}"/>`).join("");
 const part = Object.fromEntries([...stage.querySelectorAll("path")].map(p => [p.getAttribute("class"), p]));
 const line = (...points) => "M" + points.map(p => p.map(v => v.toFixed(1)).join(" ")).join("L");
@@ -223,16 +224,32 @@ const dot = p => line(p, [p[0] + 0.1, p[1]]);
 const shape = (...points) => line(...points) + "Z";
 // Cloth or hair that waves in the wind
 const ribbon = (from, length, drop, size, time) => line(...Array.from({ length: 9 }, (_, i) => [from[0] - length * i / 8, from[1] + drop * i / 8 + Math.sin(time * 3 - i * 0.8) * i * size]));
+// The face, drawn once and placed on every character. Each pair is "right,up" from the middle of the head.
+const FACE = {
+  hairCap: "M-28,-4C-38,20 -27,43 2,44C29,45 37,20 28,-4Z",
+  ears: "M-25,-4L-25,-5M25,-4L25,-5",
+  skull: "M-24,8C-25,-12 -16,-33 0,-33C16,-33 25,-12 24,8C24,28 -24,28 -24,8Z",
+  brows: "M-18,8Q-12,12 -5,8M5,8Q12,13 18,9",
+  nose: "M1,-7Q5,-13 -1,-14",
+  mouth: "M-12,-17Q0,-19 12,-17Q9,-28 0,-28Q-9,-28 -12,-17Z",
+  teeth: "M-10,-18Q0,-19 10,-18Q7,-23 0,-23Q-7,-23 -10,-18Z",
+  lenses: "M-20,4L-4,4L-5,-9L-18,-9ZM20,4L4,4L5,-9L18,-9Z",
+  glasses: "M-20,4L-4,4L-5,-9L-18,-9ZM20,4L4,4L5,-9L18,-9ZM-4,2Q0,4 4,2M-20,2L-26,1M20,2L26,1",
+  fringe: "M-28,-2C-38,20 -27,45 4,46C31,46 37,20 28,-2C28,8 25,15 20,19C16,21 12,21 9,18C10,21 11,22 13,24C4,21 -1,13 -10,11C-8,13 -7,14 -6,16C-14,13 -23,9 -28,-2Z",
+  shine: "M13,38Q-8,38 -20,20M20,32Q8,34 -4,24M24,24Q27,18 27,10"
+};
+const place = (at, text) => text.replace(/(-?[\d.]+),(-?[\d.]+)/g, (_, r, u) => at(+r, +u).map(v => v.toFixed(1)).join(" "));
 const puff = (x, y, w) => `M${x - w} ${y}q0 ${-w * .3} ${w * .4} ${-w * .3}q${w * .15} ${-w * .4} ${w * .6} ${-w * .3}q${w * .3} ${-w * .1} ${w * .4} ${w * .2}q${w * .6} ${-w * .05} ${w * .6} ${w * .4}Z`;
 
 function draw(p, sway = 0, time = 0, effect = "") {
   const d = Object.fromEntries(LAYERS.map(name => [name, ""]));
-  const { hip, neck, head } = p, is = name => style === name;
+  const { hip, neck } = p, is = name => style === name;
   // Two helpers that place things on the head and on the body, so that they turn with it
   const frameOf = (from, to) => {
     const x = to[0] - from[0], y = to[1] - from[1], long = Math.hypot(x, y) || 1, up = [x / long, y / long], right = [-up[1], up[0]];
     return (r, u) => [from[0] + right[0] * r + up[0] * u, from[1] + right[1] * r + up[1] * u];
   };
+  const head = frameOf(neck, p.head)(0, Math.hypot(p.head[0] - neck[0], p.head[1] - neck[1]) + 11);
   const onHead = frameOf(head, [head[0] * 2 - neck[0], head[1] * 2 - neck[1]]), onBody = frameOf(hip, neck), knees = [];
   const tall = Math.hypot(neck[0] - hip[0], neck[1] - hip[1]);
 
@@ -259,14 +276,12 @@ function draw(p, sway = 0, time = 0, effect = "") {
 
   d.mat = is("donghua") ? "" : "M20 368a180 13 0 1 0 360 0a180 13 0 1 0-360 0Z";
   d.body = line(neck, hip);
-  d.neckLine = line(neck, head);
-  d.skull = dot(head);
-  const drawn = is("anime") || is("donghua");
-  if (drawn) {
-    const look = is("anime") ? 4 : 2;
-    d.eyes = [-9, 9].map(r => line(onHead(r + look, -6), onHead(r + look, 0))).join("");
-    d.pupils = [-9, 9].map(r => line(onHead(r + look + 1, -6), onHead(r + look + 1, -2))).join("");
-  } else d.shades = line(onHead(-13, -7), onHead(13, -7));
+  d.neckLine = line(onBody(0, tall + 13), head);
+  Object.keys(FACE).forEach(name => d[name] = place(onHead, FACE[name]));
+  // The eyes look a little to one side, and blink now and then
+  const look = is("rap") ? -1.5 : is("anime") || is("metal") ? 1.5 : 0.5, open = time % 7 > 6.8 ? 0.2 : 2.2;
+  d.eyes = [-11.5, 11.5].map(r => line(onHead(r - 1.5, -2.5), onHead(r + 1.5, -2.5))).join("");
+  d.pupils = [-11.5, 11.5].map(r => line(onHead(r + look, -2.5 - open / 2), onHead(r + look, -2.5 + open / 2))).join("");
 
   if (is("rap")) {
     // Puffer jacket, gold chain and a cap
@@ -274,25 +289,21 @@ function draw(p, sway = 0, time = 0, effect = "") {
     d.front = line(onBody(0, tall - 6), onBody(0, -22));
     d.chain = `M${onBody(-15, tall + 6)}Q${onBody(sway * 8, tall - 74)} ${onBody(15, tall + 6)}`;
     d.medal = dot(onBody(sway * 4, tall - 38));
-    d.hat = `M${onHead(-24, 5)}C${onHead(-24, 36)} ${onHead(24, 36)} ${onHead(24, 5)}Z`;
-    d.peak = line(onHead(-16, 6), onHead(-40, 3));
+    d.hat = place(onHead, "M-31,17C-32,54 32,54 31,17Q0,25 -31,17Z");
+    d.peak = place(onHead, "M-20,19Q-36,18 -48,11");
   }
   if (is("breakdance")) {
-    // Tracksuit, afro and a headband
+    // Tracksuit and a headband
     d.trim = line(onBody(-20, tall - 26), onBody(20, tall - 26));
     d.front = line(onBody(0, tall - 4), onBody(0, -22));
-    d.hat = line(onHead(-17, 14), onHead(17, 14)) + line(onHead(-8, 24), onHead(8, 24));
-    d.band = line(onHead(-21, 5), onHead(21, 5));
+    d.band = place(onHead, "M-30,17Q0,26 30,17");
   }
   if (is("metal")) {
-    // Open denim vest, band shirt, ripped jeans and very long hair
+    // Open denim vest, band shirt, ripped jeans and hair that flies about
     d.front = line(onBody(0, tall), onBody(0, -14));
     d.trim = shape(onBody(5, tall - 14), onBody(-9, tall - 40), onBody(0, tall - 40), onBody(-5, tall - 62), onBody(10, tall - 33), onBody(1, tall - 33));
     d.knees = knees.map(dot).join("");
-    d.hair = [-20, -10, 0, 10, 20].map(r => {
-      const top = onHead(r * 0.8, 18), tip = [top[0] + r * 0.7 + sway * 44, top[1] + 74 - Math.abs(sway) * 20];
-      return `M${top}Q${onHead(r * 1.7, 6)} ${tip}`;
-    }).join("");
+    d.hair = [-22, -11, 0, 11, 22].map(r => shape(onHead(r - 9, 30), onHead(r * 1.35 + sway * 26 - 4, 62 - Math.abs(r) * 0.7), onHead(r + 9, 30))).join("");
     // The guitar hangs at the hip and points towards the left hand
     const g = [hip[0] + 4, hip[1] - 18], c = Math.cos(-0.62), s = Math.sin(-0.62), at = (x, y) => [g[0] + x * c - y * s, g[1] + x * s + y * c];
     d.guitar = shape(at(22, -13), at(-72, -54), at(-34, 0), at(-72, 54), at(22, 13));
@@ -305,7 +316,7 @@ function draw(p, sway = 0, time = 0, effect = "") {
     d.collar = line(onBody(-15, tall + 9), onBody(15, tall + 9));
     const knot = onBody(-14, tall + 8);
     d.scarf = ribbon(knot, 128, 4, 2.2, time) + ribbon(knot, 104, 34, 2, time + 1);
-    d.hat = shape(...[[-25, -8], [-46, 6], [-28, 9], [-44, 30], [-20, 25], [-22, 50], [-2, 31], [12, 54], [17, 28], [38, 36], [26, 12], [36, 4], [23, 2], [17, 9], [12, 1], [5, 11], [-3, 2], [-9, 11], [-17, 1]].map(([r, u]) => onHead(r, u)));
+    d.spikes = place(onHead, "M-29,2L-48,10L-34,18L-48,36L-27,34L-25,57L-6,43L10,63L19,41L42,48L33,24L49,16L29,2Z");
     if (effect === "speed") d.speed = [44, 78, 112, 158, 206, 250, 292, 330].map((y, i) => {
       const x = 460 - (time * 420 + i * 197) % 560;
       return line([x, y], [x + 60 + i % 3 * 34, y]);
@@ -327,8 +338,8 @@ function draw(p, sway = 0, time = 0, effect = "") {
     d.trim = line(onBody(-24, 22), onBody(24, 22));
     d.scarf = ribbon(onBody(-20, 20), 92, 40, 2.4, time);
     d.hairBack = ribbon(onHead(-8, 6), 116, 44, 2.6, time) + ribbon(onHead(-8, -6), 100, 60, 2.4, time + 0.6) + ribbon(onHead(-8, 14), 92, 26, 2.6, time + 1);
-    d.hat = `M${onHead(-25, -8)}C${onHead(-30, 34)} ${onHead(28, 38)} ${onHead(25, 2)}Q${onHead(14, 10)} ${onHead(6, 16)}Q${onHead(-14, 8)} ${onHead(-15, -10)}Z` + line(onHead(-4, 27), onHead(-5, 40));
-    d.band = line(onHead(-11, 27), onHead(4, 28));
+    d.hat = place(onHead, "M1,45L0,56");
+    d.band = place(onHead, "M-8,46Q0,49 9,46");
     d.sword = shape([92, y - 9], [330, y - 9], [372, y], [330, y + 9], [92, y + 9]);
     d.hilt = line([40, y], [84, y]) + line([88, y - 19], [88, y + 19]);
     d.moon = "M122 142a108 108 0 1 0 216 0a108 108 0 1 0-216 0Z";
