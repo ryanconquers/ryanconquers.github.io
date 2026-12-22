@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cloud Optimus | Aryan Yadav</title>
+<meta name="description" content="Five ways to share work between servers">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="../style.css?v=5">
+</head>
+<body>
+<header>
+  <a class="name" href="../index.html">Aryan Yadav</a>
+  <nav>
+    <a href="../index.html#work" aria-current="page">Work</a>
+    <a href="../about.html">About</a>
+    <a href="https://github.com/ryanconquers">GitHub</a>
+    <a href="https://www.linkedin.com/in/aryanyadav001/">LinkedIn</a>
+  </nav>
+</header>
+<main>
+<section class="intro">
+  <h1>Cloud Optimus</h1>
+  <p>A data centre has to decide which server runs each virtual machine. Cloud Optimus runs five algorithms on the same problem and shows how close the quick ones get to the best possible answer.</p>
+</section>
+<figure class="cover">
+  <span class="shot black"><img src="../images/cloud-results.webp" width="1800" height="1012" alt="Cloud Optimus dashboard comparing the results of five algorithms" style="view-transition-name: cloud-optimus"></span>
+  <figcaption>A run with 15 virtual machines on 4 servers. The makespan is the load on the busiest server, so lower is better.</figcaption>
+</figure>
+<dl class="facts"><div><dt>Tools</dt><dd>C++, Python, JavaScript</dd></div><div><dt>Status</dt><dd>Working, hybrid method experimental</dd></div><div><dt>Code</dt><dd><a href="https://github.com/ryanconquers/Cloud-Optimus">See it on GitHub</a></dd></div></dl>
+<section class="prose">
+  <h2>How it works</h2>
+  <p>You choose the number of machines and servers in the browser. A small Python server passes the settings to a C++ program, which runs the algorithms and sends back the results. Branch and bound searches until it can prove its answer is the best, so the others can be scored against it.</p>
+</section>
+<figure>
+  <img src="../images/cloud-setup.webp" width="1800" height="992" alt="Cloud Optimus settings screen and summary" loading="lazy">
+  <figcaption>Choosing the problem size and which algorithms to run.</figcaption>
+</figure>
+<section class="prose">
+  <h2>How close do they get?</h2>
+  <p>In the run saved in the repository, the best possible load was 185. The greedy rule reached 189, and the genetic algorithm 186.</p>
+  <div class="bars">
+    <p><span>Branch and bound</span><i style="--w:67.5%"></i><b>185</b></p>
+    <p><span>Genetic algorithm</span><i style="--w:67.9%"></i><b>186</b></p>
+    <p><span>Greedy, largest first</span><i style="--w:69%"></i><b>189</b></p>
+    <p><span>Gale–Shapley matching</span><i style="--w:100%"></i><b>274</b></p>
+  </div>
+  <h2>What is unfinished</h2>
+  <p>The fifth method, Karmarkar–Karp, currently follows the same greedy rule in the code, so it gives the same answer and I have left it out of this chart. My hybrid method, which adds tabu search and migration, still runs separately and has not been benchmarked.</p>
+</section>
+<a class="next" href="signalalpha.html"><span>Next project</span><strong>SignalAlpha</strong></a>
+</main>
+<footer>
+  <p>Want to talk about a project or a role? <a href="https://www.linkedin.com/in/aryanyadav001/">Message me on LinkedIn</a>.</p>
+  <p class="small">Aryan Yadav, Pune</p>
+</footer>
+</body>
+</html>

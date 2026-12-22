@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>TradeQuest | Aryan Yadav</title>
+<meta name="description" content="A trading desk for practice money">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="../style.css?v=5">
+</head>
+<body>
+<header>
+  <a class="name" href="../index.html">Aryan Yadav</a>
+  <nav>
+    <a href="../index.html#work" aria-current="page">Work</a>
+    <a href="../about.html">About</a>
+    <a href="https://github.com/ryanconquers">GitHub</a>
+    <a href="https://www.linkedin.com/in/aryanyadav001/">LinkedIn</a>
+  </nav>
+</header>
+<main>
+<section class="intro">
+  <h1>TradeQuest</h1>
+  <p>TradeQuest is a desktop app for practising trades in 50 Indian stocks without risking money.</p>
+</section>
+<figure class="cover">
+  <span class="shot black"><img src="../images/tradequest-market.webp" width="1800" height="875" alt="TradeQuest market screen listing Indian stocks with buy and sell buttons" style="view-transition-name: tradequest"></span>
+  <figcaption>The market screen, running offline with the app’s built-in fallback prices.</figcaption>
+</figure>
+<dl class="facts"><div><dt>Tools</dt><dd>Java, Swing</dd></div><div><dt>Status</dt><dd>Working desktop app</dd></div><div><dt>Code</dt><dd><a href="https://github.com/ryanconquers/TradeQuest">See it on GitHub</a></dd></div></dl>
+<section class="prose">
+  <h2>How it works</h2>
+  <p>The app asks Yahoo Finance for prices in the background, so the screen never freezes while it waits. Between updates it moves prices slightly to keep the market alive. If the internet drops, it falls back to stored prices.</p>
+  <p>Each order is checked against your cash and holdings. The app tracks your average buying price, profit and loss, and a trade log you can export.</p>
+</section>
+<figure>
+  <img src="../images/tradequest-leaderboard.webp" width="1800" height="515" alt="TradeQuest leaderboard ranking the player against three simulated traders" loading="lazy">
+  <figcaption>You compete against three simulated traders.</figcaption>
+</figure>
+<a class="next" href="climate.html"><span>Next project</span><strong>Two thousand years of temperature</strong></a>
+</main>
+<footer>
+  <p>Want to talk about a project or a role? <a href="https://www.linkedin.com/in/aryanyadav001/">Message me on LinkedIn</a>.</p>
+  <p class="small">Aryan Yadav, Pune</p>
+</footer>
+</body>
+</html>

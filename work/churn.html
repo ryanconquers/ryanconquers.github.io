@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Which customers leave? | Aryan Yadav</title>
+<meta name="description" content="Predicting churn for a telecom company">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="../style.css?v=5">
+</head>
+<body>
+<header>
+  <a class="name" href="../index.html">Aryan Yadav</a>
+  <nav>
+    <a href="../index.html#work" aria-current="page">Work</a>
+    <a href="../about.html">About</a>
+    <a href="https://github.com/ryanconquers">GitHub</a>
+    <a href="https://www.linkedin.com/in/aryanyadav001/">LinkedIn</a>
+  </nav>
+</header>
+<main>
+<section class="intro">
+  <h1>Which customers leave?</h1>
+  <p>In my internship at Saiket Systems I worked from raw data to a model that flags customers who are likely to cancel.</p>
+</section>
+<figure class="cover">
+  <span class="shot white"><img src="../images/churn-tenure.webp" width="1800" height="1125" alt="Number of customers by months of service, showing that most who leave do so early" style="view-transition-name: churn"></span>
+  <figcaption>Customers by how long they have been with the company. Those who leave mostly go in the first months.</figcaption>
+</figure>
+<dl class="facts"><div><dt>Where</dt><dd>Saiket Systems, data science internship</dd></div><div><dt>Tools</dt><dd>Python, scikit-learn</dd></div><div><dt>Data</dt><dd>7,043 telecom customers</dd></div><div><dt>Code</dt><dd><a href="https://github.com/ryanconquers/Data-Science-Internship---Saiket-Systems">See it on GitHub</a></dd></div></dl>
+<section class="prose">
+  <h2>The contract matters most</h2>
+  <p>Among customers who pay month to month, 43% left. On two-year contracts it was 3%.</p>
+  <div class="bars">
+    <p><span>Month to month</span><i style="--w:100%"></i><b>43%</b></p>
+    <p><span>One year</span><i style="--w:26.4%"></i><b>11%</b></p>
+    <p><span>Two years</span><i style="--w:6.6%"></i><b>3%</b></p>
+  </div>
+  <h2>How good is the model?</h2>
+  <p>I tuned a random forest on 80% of the data and tested it on the rest. It found 298 of the 374 customers who left, which is 80%. It also raised 271 false alarms, so only about half of its warnings were right. That can be a good trade if a retention offer costs less than losing a customer.</p>
+</section>
+<div class="pair">
+<figure>
+  <img src="../images/churn-confusion.webp" width="581" height="470" alt="Confusion matrix: 764 and 298 correct, 271 false alarms, 76 missed" loading="lazy">
+  <figcaption>From the notebook: results on the test customers.</figcaption>
+</figure><figure>
+  <img src="../images/churn-features.webp" width="889" height="590" alt="Bar chart of the most important features, led by month-to-month contract" loading="lazy">
+  <figcaption>From the notebook: what the model relied on most.</figcaption>
+</figure>
+</div>
+<a class="next" href="tradequest.html"><span>Next project</span><strong>TradeQuest</strong></a>
+</main>
+<footer>
+  <p>Want to talk about a project or a role? <a href="https://www.linkedin.com/in/aryanyadav001/">Message me on LinkedIn</a>.</p>
+  <p class="small">Aryan Yadav, Pune</p>
+</footer>
+</body>
+</html>

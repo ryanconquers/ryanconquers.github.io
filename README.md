@@ -1,11 +1,13 @@
 # Aryan Yadav's portfolio
 
-A plain static website: no frameworks, no libraries and no build step.
+A plain static website: no frameworks and no build step.
 
-- `index.html` holds the words and sections.
-- `style.css` holds the colours and layout. The colours are at the top.
-- `script.js` holds the experiments, in numbered parts: the volatility surface, the option pricer, the cycle test and the scheduling race.
+- `index.html` is the home page, and `about.html` is the about page.
+- `work/` has one page for each project.
+- `images/` has the app screens and charts.
+- `style.css` holds the look of every page. The colours are at the top.
+- `climate.js` draws the interactive chart on the climate page.
 
 To see it on your computer, open `index.html` in a browser.
 
-After changing `style.css` or `script.js`, raise the number after `?v=` in `index.html`. Browsers keep old copies of files, and a new number makes them fetch the new ones.
+After changing `style.css`, raise the number after `?v=` in every page. Browsers keep old copies of files, and a new number makes them fetch the new ones.

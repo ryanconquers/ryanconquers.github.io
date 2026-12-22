@@ -3,158 +3,66 @@
 <head>
 <meta charset="utf-8">
 <title>Aryan Yadav</title>
-<meta name="claude:search" content="A dark, technical personal site for a quantitative finance student, in the spirit of an interactive paper. It opens on a 3D volatility surface with its equation and sliders, then lets visitors run a Monte Carlo option pricer, a test for false market cycles and a race between scheduling algorithms, followed by projects and experience.">
-<meta name="description" content="Aryan Yadav. Derivatives, signals and optimisation, with experiments you can run in the browser.">
+<meta name="claude:search" content="A personal portfolio site for a student of engineering and finance, with a home page, project pages showing real app screens and charts, and an about page. Clean white layout with large images.">
+<meta name="description" content="Aryan Yadav studies engineering and finance at NMIMS. Projects in data, markets and optimisation.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0b0b0e">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=STIX+Two+Math&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&display=swap">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
-
-<!-- 1. OPENING SCREEN: the surface is part 2 of script.js -->
-<header id="top">
-  <canvas id="surface" role="img" aria-label="Three-dimensional implied volatility surface that changes with the sliders"></canvas>
-  <div class="who">
-    <h1>Aryan Yadav</h1>
-    <p>Third-year B.Tech and MBA student at NMIMS, working on derivatives, signals and optimisation. Everything on this page is computed live, so change the numbers and try to break it.</p>
-    <p class="links"><a href="https://github.com/ryanconquers">GitHub</a> <a href="https://www.linkedin.com/in/aryanyadav001/">LinkedIn</a> <a href="#work">Work</a> <a href="#experience">Experience</a></p>
-  </div>
-  <div class="svi">
-    <math display="block"><mi>w</mi><mo>(</mo><mi>k</mi><mo>)</mo><mo>=</mo><mi>a</mi><mo>+</mo><mi>b</mi><mo>(</mo><mi>ρ</mi><mo>(</mo><mi>k</mi><mo>−</mo><mi>m</mi><mo>)</mo><mo>+</mo><msqrt><msup><mrow><mo>(</mo><mi>k</mi><mo>−</mo><mi>m</mi><mo>)</mo></mrow><mn>2</mn></msup><mo>+</mo><msup><mi>σ</mi><mn>2</mn></msup></msqrt><mo>)</mo></math>
-    <div class="knobs">
-      <label for="rho">Skew ρ <output id="rhoOut"></output><input id="rho" type="range" min="-0.95" max="0.95" step="0.01" value="-0.6"></label>
-      <label for="sig">Curvature σ <output id="sigOut"></output><input id="sig" type="range" min="0.02" max="0.8" step="0.01" value="0.18"></label>
-      <label for="wing">Wings b <output id="wingOut"></output><input id="wing" type="range" min="0.02" max="0.3" step="0.01" value="0.14"></label>
-    </div>
-    <p class="fine">Implied volatility by strike and expiry, from Gatheral's SVI formula. Synthetic parameters, not market data. Drag the surface to turn it.</p>
-  </div>
+<header>
+  <a class="name" href="index.html">Aryan Yadav</a>
+  <nav>
+    <a href="index.html#work" aria-current="page">Work</a>
+    <a href="about.html">About</a>
+    <a href="https://github.com/ryanconquers">GitHub</a>
+    <a href="https://www.linkedin.com/in/aryanyadav001/">LinkedIn</a>
+  </nav>
 </header>
-
 <main>
-
-<!-- 2. OPTION PRICER: part 3 of script.js -->
-<section class="exp" id="pricer">
-  <div class="text">
-    <h2>Pricing an option by brute force</h2>
-    <p>Simulate the stock thousands of times, average the discounted payoff, and it converges to Black–Scholes. The error only shrinks with the square root of the number of paths, so ten times the accuracy costs a hundred times the work.</p>
-    <math display="block"><mi>C</mi><mo>=</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>r</mi><mi>T</mi></mrow></msup><mspace width=".15em"/><mi>𝔼</mi><mo>[</mo><mi>max</mi><mo>(</mo><msub><mi>S</mi><mi>T</mi></msub><mo>−</mo><mi>K</mi><mo>,</mo><mn>0</mn><mo>)</mo><mo>]</mo></math>
-    <div class="knobs">
-      <label for="strike">Strike K <output id="strikeOut"></output><input id="strike" type="range" min="70" max="140" value="105"></label>
-      <label for="vol">Volatility <output id="volOut"></output><input id="vol" type="range" min="5" max="60" value="25"></label>
-      <label for="time">Expiry T <output id="timeOut"></output><input id="time" type="range" min="1" max="24" value="12"></label>
-    </div>
-    <dl>
-      <div><dt>Monte Carlo</dt><dd id="mc"></dd></div>
-      <div><dt>Black–Scholes</dt><dd id="bs"></dd></div>
-      <div><dt>95% margin</dt><dd id="err"></dd></div>
-    </dl>
-    <button id="rerun" type="button">New random paths</button>
-  </div>
-  <figure>
-    <canvas id="paths" role="img" aria-label="Simulated price paths and where they finish"></canvas>
-    <canvas id="converge" role="img" aria-label="The Monte Carlo estimate settling towards the Black–Scholes price as paths are added"></canvas>
-    <figcaption>Top: paths from a price of 100, with the ones that finish above the strike in orange. Bottom: the running estimate against the exact price (dashed) and its 95% band. Rate 5%, no dividends.</figcaption>
-  </figure>
+<section class="hello">
+  <h1>I’m Aryan. I study engineering and finance, and build things where the two meet.</h1>
+  <p>Third year of a B.Tech and MBA at NMIMS. <a href="about.html">More about me</a></p>
 </section>
-
-<!-- 3. CYCLE TEST: part 4 of script.js -->
-<section class="exp" id="cycles">
-  <div class="text">
-    <h2>Is that cycle real, or is it noise?</h2>
-    <p>My project SignalAlpha uses a Fourier transform to look for cycles in stock returns. The trap is that a strongest cycle always exists, even in pure noise. So ask how tall a peak noise alone would produce, and only believe what clears that line.</p>
-    <math display="block"><msub><mi>I</mi><mi>j</mi></msub><mo>=</mo><mfrac><mn>1</mn><mrow><mi>n</mi><msup><mi>s</mi><mn>2</mn></msup></mrow></mfrac><msup><mrow><mo>|</mo><munder><mo>∑</mo><mi>t</mi></munder><msub><mi>r</mi><mi>t</mi></msub><msup><mi>e</mi><mrow><mo>−</mo><mn>2</mn><mi>π</mi><mi>i</mi><mi>j</mi><mi>t</mi><mo>/</mo><mi>n</mi></mrow></msup><mo>|</mo></mrow><mn>2</mn></msup></math>
-    <div class="knobs">
-      <label for="hidden">Hidden cycle strength <output id="hiddenOut"></output><input id="hidden" type="range" min="0" max="1" step="0.05" value="0"></label>
-      <label for="period">Its length <output id="periodOut"></output><input id="period" type="range" min="4" max="60" value="21"></label>
-    </div>
-    <dl>
-      <div><dt>Strongest cycle</dt><dd id="found"></dd></div>
-      <div><dt>Verdict</dt><dd id="verdict"></dd></div>
-    </dl>
-    <button id="noise" type="button">New random returns</button>
-    <a href="https://github.com/ryanconquers/SignalAlpha">SignalAlpha code</a>
-  </div>
-  <figure>
-    <canvas id="spectrum" role="img" aria-label="Synthetic daily returns and their frequency spectrum, with the noise threshold"></canvas>
-    <figcaption>Top: 256 days of synthetic returns. Bottom: the strength of every cycle length. Under pure noise, the tallest peak stays below the dashed line about 95% of the time.</figcaption>
-  </figure>
+<section class="grid" id="work">
+  <a class="card full first" href="work/climate.html">
+    <span class="shot white"><img src="images/climate-history.webp" width="1800" height="832" alt="Reconstructed global temperature from year 1 to 2000, with a sharp rise at the end" style="view-transition-name: climate"></span>
+    <strong>Two thousand years of temperature</strong> <span>Finding where the warming trend changes</span>
+  </a>
+  <a class="card left" href="work/cloud-optimus.html">
+    <span class="shot black"><img src="images/cloud-results.webp" width="1800" height="1012" alt="Cloud Optimus dashboard comparing the results of five algorithms" loading="lazy" style="view-transition-name: cloud-optimus"></span>
+    <strong>Cloud Optimus</strong> <span>Five ways to share work between servers</span>
+  </a>
+  <a class="card right" href="work/signalalpha.html">
+    <span class="shot black"><img src="images/signalalpha-charts.webp" width="1570" height="1390" alt="Six SignalAlpha charts showing price, returns, frequency spectrum and trend before and after an event" loading="lazy" style="view-transition-name: signalalpha"></span>
+    <strong>SignalAlpha</strong> <span>Looking for cycles in market prices</span>
+  </a>
+  <a class="card full" href="work/finsight.html">
+    <span class="shot grey"><img src="images/finsight-app.webp" width="1800" height="640" alt="FinSight overview screen" loading="lazy" style="view-transition-name: finsight"></span>
+    <strong>FinSight</strong> <span>Company ratios you can trace to the source</span>
+  </a>
+  <a class="card left" href="work/tradequest.html">
+    <span class="shot black"><img src="images/tradequest-market.webp" width="1800" height="875" alt="TradeQuest market screen listing Indian stocks with buy and sell buttons" loading="lazy" style="view-transition-name: tradequest"></span>
+    <strong>TradeQuest</strong> <span>A trading desk for practice money</span>
+  </a>
+  <a class="card right" href="work/churn.html">
+    <span class="shot white"><img src="images/churn-tenure.webp" width="1800" height="1125" alt="Number of customers by months of service, showing that most who leave do so early" loading="lazy" style="view-transition-name: churn"></span>
+    <strong>Which customers leave?</strong> <span>Predicting churn for a telecom company</span>
+  </a>
 </section>
-
-<!-- 4. SCHEDULING RACE: part 5 of script.js -->
-<section class="exp" id="race">
-  <div class="text">
-    <h2>How close is greedy to perfect?</h2>
-    <p>Split a set of jobs across four machines so the busiest one finishes as early as possible. It is NP-hard, yet simple rules land remarkably close. Cloud Optimus explores this in C++ for placing virtual machines on servers.</p>
-    <math display="block"><msub><mi>C</mi><mtext>LPT</mtext></msub><mo>≤</mo><mrow><mo>(</mo><mfrac><mn>4</mn><mn>3</mn></mfrac><mo>−</mo><mfrac><mn>1</mn><mrow><mn>3</mn><mi>m</mi></mrow></mfrac><mo>)</mo></mrow><msup><mi>C</mi><mo>*</mo></msup></math>
-    <div class="knobs">
-      <label for="jobs">Jobs <output id="jobsOut"></output><input id="jobs" type="range" min="6" max="16" value="13"></label>
-    </div>
-    <dl>
-      <div><dt>Best possible finish</dt><dd id="best"></dd></div>
-      <div><dt>Branches searched</dt><dd id="branches"></dd></div>
-    </dl>
-    <button id="deal" type="button">New jobs</button>
-    <a href="https://github.com/ryanconquers/Cloud-Optimus">Cloud Optimus code</a>
-  </div>
-  <figure>
-    <canvas id="machines" role="img" aria-label="Four algorithms packing the same jobs onto four machines"></canvas>
-    <figcaption>The same jobs packed four ways. Each block is a job and its length is the time it takes. The line marks the best possible finish.</figcaption>
-  </figure>
-</section>
-
-<!-- 5. OTHER WORK -->
-<section id="work">
-  <h2>Other work</h2>
-  <ul class="rows">
-    <li><h3><a href="https://github.com/ryanconquers/FinSight-Financial-Statement-Intelligence-Performance-Analytics-Platform">FinSight</a></h3><p>A financial statement engine that traces every ratio back to its source and reports a missing input as missing, never as zero. Early stage, with no company data loaded.</p><span>Python, FastAPI, SQLite, Next.js</span></li>
-    <li><h3><a href="https://github.com/ryanconquers/Polyglot-Capital-Intelligence">Polyglot Capital Intelligence</a></h3><p>A 23-table relational model of a private capital fund, from investor commitments to exits, with a query dashboard.</p><span>MySQL, Node.js, React</span></li>
-    <li><h3><a href="https://github.com/ryanconquers/TradeQuest">TradeQuest</a></h3><p>A desktop paper-trading simulator for 50 Indian stocks.</p><span>Java, Swing</span></li>
-    <li><h3><a href="https://github.com/ryanconquers/Astitva-Research">Climate trend analysis</a></h3><p>Fitted trends to global temperature with autocorrelation-robust errors: 0.02 °C per decade over 1940–1979, 0.21 °C over 1980–2025.</p><span>Python, statsmodels</span></li>
-    <li><h3><a href="https://github.com/ryanconquers/Data-Science-Internship---Saiket-Systems">Churn prediction</a></h3><p>Random forest on 7,043 customers. 80% recall at 52% precision on held-out data.</p><span>Python, scikit-learn</span></li>
-    <li><h3><a href="https://github.com/ryanconquers/FinAdviso">FinAdviso</a></h3><p>An Android app for finding financial advisors, with simulated payments.</p><span>Java, Firebase</span></li>
+<section class="also">
+  <h2>Also</h2>
+  <ul>
+    <li><a href="https://github.com/ryanconquers/Polyglot-Capital-Intelligence">Polyglot Capital Intelligence</a> A 23-table MySQL database for a private capital fund, with a React dashboard.</li>
+    <li><a href="https://github.com/ryanconquers/FinAdviso">FinAdviso</a> An Android app for finding financial advisors. Payments are simulated.</li>
   </ul>
 </section>
-
-<!-- 6. EXPERIENCE. Move an item out of "In progress" only once it is finished -->
-<section id="experience" class="split">
-  <div>
-    <h2>Experience</h2>
-    <ul class="cv">
-      <li><b>Astitva</b> Quantitative researcher<time>Jul to Dec 2026</time></li>
-      <li><b>LvlUp Ventures</b> Venture scout<time>Jul to Oct 2026</time></li>
-      <li><b>FlyRank</b> Machine learning intern<time>2026</time></li>
-      <li><b>Saiket Systems</b> Data science intern<time></time></li>
-      <li><b>Wertkern Capital</b> Founder<time>Apr 2025 to Dec 2026</time></li>
-      <li><b>Samarthanam Trust</b> Impact analyst intern<time>Jun to Jul 2025</time></li>
-      <li><b>Finzense</b> Founder<time>Mar 2024 to Apr 2025</time></li>
-      <li><b>RIB Research</b> Founder, equity research<time>Jun 2022 to Feb 2025</time></li>
-    </ul>
-  </div>
-  <div>
-    <h2>Education</h2>
-    <ul class="cv">
-      <li><b>NMIMS</b> B.Tech Computer Engineering and MBA Finance, 9.20 / 10 as of semester 4<time>2024 to 2029</time></li>
-      <li><b>Entrepreneurship Cell</b> Vice president<time>2026</time></li>
-    </ul>
-    <h2>In progress</h2>
-    <ul class="cv">
-      <li><b>QRD 2027</b> Margin and overnight risk in Indian index derivatives, early stage</li>
-      <li><b>NISM Series VIII</b> Equity derivatives certification</li>
-      <li><b>NPTEL</b> Probability and Statistics</li>
-      <li><b>CodeAlpha</b> Not yet completed</li>
-    </ul>
-  </div>
-</section>
 </main>
-
 <footer>
-  <p>Found a mistake in the maths? <a href="https://www.linkedin.com/in/aryanyadav001/">Tell me on LinkedIn.</a></p>
-  <p class="fine">The experiments are small browser versions written for this page, in plain JavaScript with no libraries. <a href="https://github.com/ryanconquers/ryanconquers.github.io/blob/main/script.js">Read the source.</a> Nothing here is investment advice.</p>
+  <p>Want to talk about a project or a role? <a href="https://www.linkedin.com/in/aryanyadav001/">Message me on LinkedIn</a>.</p>
+  <p class="small">Aryan Yadav, Pune</p>
 </footer>
-
-<script src="script.js?v=4"></script>
 </body>
 </html>

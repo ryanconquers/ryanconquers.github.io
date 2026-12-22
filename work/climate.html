@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Two thousand years of temperature | Aryan Yadav</title>
+<meta name="description" content="Finding where the warming trend changes">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="../style.css?v=5">
+</head>
+<body>
+<header>
+  <a class="name" href="../index.html">Aryan Yadav</a>
+  <nav>
+    <a href="../index.html#work" aria-current="page">Work</a>
+    <a href="../about.html">About</a>
+    <a href="https://github.com/ryanconquers">GitHub</a>
+    <a href="https://www.linkedin.com/in/aryanyadav001/">LinkedIn</a>
+  </nav>
+</header>
+<main>
+<section class="intro">
+  <h1>Two thousand years of temperature</h1>
+  <p>I compared 86 years of modern temperature records with a 2,000-year reconstruction, and tested whether the modern trend really changes speed.</p>
+</section>
+<figure class="cover">
+  <span class="shot white"><img src="../images/climate-history.webp" width="1800" height="832" alt="Reconstructed global temperature from year 1 to 2000, with a sharp rise at the end" style="view-transition-name: climate"></span>
+  <figcaption>Median of the PAGES2k reconstruction, with its 95% range in grey. Values are relative to the 1961–1990 average.</figcaption>
+</figure>
+<dl class="facts"><div><dt>Where</dt><dd>Astitva, as quantitative researcher</dd></div><div><dt>Tools</dt><dd>Python, pandas, statsmodels</dd></div><div><dt>Data</dt><dd>Our World in Data, PAGES2k</dd></div><div><dt>Code</dt><dd><a href="https://github.com/ryanconquers/Astitva-Research">See it on GitHub</a></dd></div></dl>
+<section class="prose">
+  <h2>One line or two?</h2>
+  <p>A single straight line explains 82.6% of the variation in global temperature since 1940. Splitting the record into two lines raises that to 92.4%, and the best place to split is after 1976. Try it yourself: move the split and watch the fit.</p>
+</section>
+<figure class="wide">
+  <svg id="split" role="img" aria-label="Global temperature by year with two fitted trend lines"></svg>
+  <div class="control"><label for="year">Split after <output id="yearOut">1976</output></label><input id="year" type="range" min="1950" max="2014" value="1976"><p>Fit <b id="fit">92.4%</b></p></div>
+  <figcaption>Global temperature anomaly each year, 1940 to 2025, from the same data file as my notebook.</figcaption>
+</figure>
+<section class="prose">
+  <h2>What I found</h2>
+  <p>The fitted trend was about 0.02 °C per decade from 1940 to 1979 and 0.21 °C per decade from 1980 to 2025. Temperatures in nearby years are related, so ordinary error bars would be too confident. I used errors that allow for this, and the change in speed still held.</p>
+  <p>Against thermometer records from 1850 to 2000, the reconstruction has a correlation of 0.944 and a typical error of 0.06 °C.</p>
+</section>
+<figure>
+  <img src="../images/climate-uncertainty.webp" width="1189" height="590" alt="Width of the 95% interval of the reconstruction over time, narrowing towards the present" loading="lazy">
+  <figcaption>From the notebook: the reconstruction becomes more certain towards the present.</figcaption>
+</figure>
+<section class="prose">
+  <h2>What it does not show</h2>
+  <p>1976 is the best split in this search, not a proven turning point, and years close to it fit almost as well. The thermometer comparison is not fully independent either, because records like these can be used to calibrate the reconstruction.</p>
+</section>
+<a class="next" href="cloud-optimus.html"><span>Next project</span><strong>Cloud Optimus</strong></a>
+</main>
+<footer>
+  <p>Want to talk about a project or a role? <a href="https://www.linkedin.com/in/aryanyadav001/">Message me on LinkedIn</a>.</p>
+  <p class="small">Aryan Yadav, Pune</p>
+</footer>
+<script src="../climate.js?v=5"></script>
+</body>
+</html>
