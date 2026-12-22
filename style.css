@@ -231,7 +231,7 @@ dt { font-size: 15px; color: var(--grey); }
 .prose > * + h2, .prose > * + h2 + * { margin-top: clamp(56px, 6vw, 88px); }
 main > figure:not(.cover), .pair { margin-left: var(--second); }
 main > figure:not(.cover):not(.wide) img { width: 100%; outline: 1px solid var(--stone); }
-.pair { display: grid; grid-template-columns: 1.236fr 1.507fr; gap: var(--gap); } /* these two widths make both charts the same height */
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); }
 .pair img { width: 100%; }
 .rules li { padding: 16px 0; border-top: 1px solid var(--stone); }
 .rules li:first-child { border: 0; padding-top: 0; }

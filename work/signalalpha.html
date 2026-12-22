@@ -8,13 +8,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Modak&display=swap">
-<link rel="stylesheet" href="../style.css?v=10">
+<link rel="stylesheet" href="../style.css?v=11">
 <script>
   // Turns the animations on. "arrived" means the browser is already sliding a picture between two pages.
   document.documentElement.classList.add("js");
   addEventListener("pagereveal", e => { if (e.viewTransition) document.documentElement.classList.add("arrived"); });
 </script>
-<script src="../motion.js?v=10" defer onerror="document.documentElement.classList.remove('js')"></script>
+<script src="../motion.js?v=11" defer onerror="document.documentElement.classList.remove('js')"></script>
 </head>
 <body class="signalalpha">
 <header>
@@ -32,8 +32,8 @@
   <p>A price chart shows what happened. SignalAlpha breaks the daily returns into waves of different lengths to see whether any cycle stands out, and whether it changes after a shock.</p>
 </section>
 <figure class="cover">
-  <span class="shot black"><img src="../images/signalalpha-charts.webp" width="1600" height="900" alt="Four SignalAlpha charts showing price, returns and frequency spectrum before and after an event" style="view-transition-name: signalalpha"></span>
-  <figcaption>Before and after an event: price and returns on top, the frequency spectrum below. These prices are simulated.</figcaption>
+  <span class="shot black"><img src="../images/signalalpha-charts.webp" width="1600" height="900" alt="Four SignalAlpha charts showing price, returns, cycles and trend before and after an event" style="view-transition-name: signalalpha"></span>
+  <figcaption>Purple is before the event and orange is after. These prices are simulated.</figcaption>
 </figure>
 <dl class="facts"><div><dt>Type</dt><dd>Personal project</dd></div><div><dt>Tools</dt><dd>Python, NumPy, Streamlit, Plotly</dd></div><div><dt>Status</dt><dd>Working prototype</dd></div><div><dt>Code</dt><dd><a href="https://github.com/ryanconquers/SignalAlpha">See it on GitHub</a></dd></div></dl>
 <section class="prose">
@@ -42,7 +42,7 @@
   <p>Both turn prices into daily log returns, run a fast Fourier transform, and filter out the fast waves to leave a smoother trend.</p>
 </section>
 <figure>
-  <img src="../images/signalalpha-app.webp" width="1800" height="1360" alt="The SignalAlpha app with its controls on the left" loading="lazy">
+  <img src="../images/signalalpha-app.webp" width="1600" height="900" alt="The SignalAlpha app with its controls on the left" loading="lazy">
   <figcaption>Pick an asset, an event and how much noise to filter out.</figcaption>
 </figure>
 <section class="prose">
