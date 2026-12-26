@@ -39,14 +39,22 @@
   <p>Markets change mood. This engine goes through years of the Nifty 50 day by day, gives a probability to each of five moods, and says when it is not sure.</p>
 </section>
 <figure class="cover">
-  <span class="shot black"><img src="../images/regime-monitor.webp" width="1600" height="900" alt="Regime Engine monitor on 12 March 2020, with the Nifty 50 falling and Risk-Off at 96% for five days ahead" style="view-transition-name: regime"></span>
-  <figcaption>12 March 2020, the day a break in the market was flagged. <a href="../regime/index.html">Open the engine</a></figcaption>
+  <span class="shot black"><img src="../images/regime-intro.webp" width="1600" height="900" alt="Regime Engine opening page asking what mood the market is in, above five coloured ridges, one for each regime" style="view-transition-name: regime"></span>
+  <figcaption>Each ridge is one regime, from 2019 to 2024. It rises when the engine finds that regime likely. <a href="../regime/index.html">Open the engine</a></figcaption>
 </figure>
 <dl class="facts"><div><dt>Part of</dt><dd>Quantified-Beta, my quant research</dd></div><div><dt>Tools</dt><dd>Python, PyMC, PyTorch, JavaScript</dd></div><div><dt>Status</dt><dd>Research in progress</dd></div><div><dt>Code</dt><dd><a href="https://github.com/ryanconquers/Quantified-Beta">See it on GitHub</a></dd></div></dl>
 <section class="prose">
   <h2>Five moods, four models</h2>
   <p>The five regimes are Risk-On, Late-Cycle, Transitional, Post-Shock and Risk-Off. A hidden Markov model labels each day. Then four models look five trading days ahead, and a weighted blend combines them. The models learned from data up to 2018, the blend from 2019 to 2021, and the years 2022 to 2024 are the test.</p>
   <p><a href="../regime/index.html">Open the engine</a> to pick any day, hide the future, and replay the market as the engine saw it.</p>
+</section>
+<figure>
+  <img src="../images/regime-monitor.webp" width="1600" height="900" alt="Regime Engine monitor on 12 March 2020, with the Nifty 50 falling and Risk-Off at 96% for five days ahead" loading="lazy">
+  <figcaption>12 March 2020, the day a break in the market was flagged.</figcaption>
+</figure>
+<section class="prose">
+  <h2>When markets break</h2>
+  <p>The engine holds fewer shares as Risk-Off becomes more likely. In the Covid crash that nearly halved the worst fall. In the short scares of 2013 and 2024 it moved too late and lost money against a fixed mix.</p>
 </section>
 <figure>
   <img src="../images/regime-stress.webp" width="1600" height="900" alt="Stress screen showing the Covid crash, the regime each day and how much the engine held in shares" loading="lazy">
