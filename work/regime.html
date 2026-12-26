@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Regime Engine | Aryan Yadav</title>
+<meta name="description" content="What kind of market is this, and how sure can we be?">
+<meta property="og:title" content="Regime Engine | Aryan Yadav">
+<meta property="og:description" content="What kind of market is this, and how sure can we be?">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://ryanconquers.github.io/images/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="627">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Modak&display=swap">
+<link rel="stylesheet" href="../style.css?v=12">
+<script>
+  // Turns the animations on. "arrived" means the browser is already sliding a picture between two pages.
+  document.documentElement.classList.add("js");
+  addEventListener("pagereveal", e => { if (e.viewTransition) document.documentElement.classList.add("arrived"); });
+</script>
+<script src="../motion.js?v=12" defer onerror="document.documentElement.classList.remove('js')"></script>
+</head>
+<body class="regime">
+<header>
+  <a class="name" href="../index.html">Aryan Yadav</a>
+  <nav>
+    <a href="../index.html#work" aria-current="page">Work</a>
+    <a href="../about.html">About</a>
+    <a href="https://github.com/ryanconquers">GitHub</a>
+    <a href="https://www.linkedin.com/in/aryanyadav001/">LinkedIn</a>
+  </nav>
+</header>
+<main>
+<section class="intro">
+  <h1>Regime Engine</h1>
+  <p>Markets change mood. This engine goes through years of the Nifty 50 day by day, gives a probability to each of five moods, and says when it is not sure.</p>
+</section>
+<figure class="cover">
+  <span class="shot black"><img src="../images/regime-monitor.webp" width="1600" height="900" alt="Regime Engine monitor on 12 March 2020, with the Nifty 50 falling and Risk-Off at 96% for five days ahead" style="view-transition-name: regime"></span>
+  <figcaption>12 March 2020, the day a break in the market was flagged. <a href="../regime/index.html">Open the engine</a></figcaption>
+</figure>
+<dl class="facts"><div><dt>Part of</dt><dd>Quantified-Beta, my quant research</dd></div><div><dt>Tools</dt><dd>Python, PyMC, PyTorch, JavaScript</dd></div><div><dt>Status</dt><dd>Research in progress</dd></div><div><dt>Code</dt><dd><a href="https://github.com/ryanconquers/Quantified-Beta">See it on GitHub</a></dd></div></dl>
+<section class="prose">
+  <h2>Five moods, four models</h2>
+  <p>The five regimes are Risk-On, Late-Cycle, Transitional, Post-Shock and Risk-Off. A hidden Markov model labels each day. Then four models look five trading days ahead, and a weighted blend combines them. The models learned from data up to 2018, the blend from 2019 to 2021, and the years 2022 to 2024 are the test.</p>
+  <p><a href="../regime/index.html">Open the engine</a> to pick any day, hide the future, and replay the market as the engine saw it.</p>
+</section>
+<figure>
+  <img src="../images/regime-stress.webp" width="1600" height="900" alt="Stress screen showing the Covid crash, the regime each day and how much the engine held in shares" loading="lazy">
+  <figcaption>The Covid crash. The worst fall was 22% with the engine, against 41% for holding a mix of large, mid and small companies.</figcaption>
+</figure>
+<section class="prose">
+  <h2>Does it work?</h2>
+  <p>Partly. From 2022 to 2024 the blend named the regime five days ahead 57% of the time. Assuming that nothing changes gets 53%. When it lists every regime it cannot rule out, the right one is on the list 90% of the time.</p>
+  <p>It did not beat a simple rule with money. Over the same three years, always holding 74% in shares earned 13.6% a year, and the engine earned 12.6%.</p>
+</section>
+<figure>
+  <img src="../images/regime-backtest.webp" width="1600" height="900" alt="Backtest screen comparing the engine with a fixed mix and with holding everything" loading="lazy">
+  <figcaption>Six years of the backtest. Nearly all of the edge came from one event, the Covid crash.</figcaption>
+</figure>
+<section class="prose">
+  <h2>What I would fix next</h2>
+  <p>Risk-On and Post-Shock usually last one day, so they are not real market phases yet. The regimes are also the model’s own labels, so “right” only means that it agreed with itself five days later.</p>
+</section>
+<a class="next" href="climate.html"><span>Next project</span><strong>Two thousand years of temperature</strong></a>
+</main>
+<footer>
+  <p>Want to talk about a project or a role? <a href="https://www.linkedin.com/in/aryanyadav001/">Message me on LinkedIn</a>.</p>
+  <p class="small">Aryan Yadav, Pune</p>
+</footer>
+</body>
+</html>

@@ -13,6 +13,7 @@
   --glide: cubic-bezier(.16, 1, .3, 1);    /* fast start, soft landing */
 }
 
+.regime { --tone: #ff5252; }
 .climate { --tone: #ff7a3d; }
 .cloud-optimus { --tone: #45c6ff; }
 .signalalpha { --tone: #ad92ff; }
@@ -193,6 +194,12 @@ button.link:hover { background: var(--tone); }
 
 .grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(84px, 9vw, 140px) var(--gap); scroll-margin-top: 24px; }
 .card { position: relative; text-decoration: none; }
+/* The first project takes the whole width: picture in three columns, words in the fourth. */
+.card.wide { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, 1fr); column-gap: var(--gap); align-content: end; }
+.wide .shot { grid-area: 1 / 1 / 3 / 4; margin: 0; }
+.wide strong { grid-column: 4; align-self: end; justify-self: start; }
+.wide > span:last-child { grid-column: 4; align-self: start; padding-top: 6px; }
+.wide .record { right: 30%; width: 22%; }
 /* Each picture is a record sleeve. Point at it and the record slides out, spinning. */
 .record { position: absolute; z-index: -1; top: 0; right: 7%; width: 40%; aspect-ratio: 1; border-radius: 50%;
   background: radial-gradient(var(--white) 0 3%, var(--tone) 3.5% 34%, transparent 34.5%), repeating-radial-gradient(#111 0 3px, #2c2c2c 3.5px 4px);
@@ -283,6 +290,10 @@ time { color: var(--grey); }
   .prose > * + p, .prose > * + .bars, .prose > * + h2 + * { margin-top: 0; }
   header { grid-template-columns: 1fr; }
   nav { grid-column: 1; }
+  .card.wide { grid-column: 1; display: block; }
+  .wide .shot { margin-bottom: 16px; }
+  .wide > span:last-child { padding: 0; }
+  .wide .record { right: 7%; width: 40%; }
   .facts { grid-template-columns: 1fr 1fr; }
   .pair { row-gap: 32px; }
   .bars p { grid-template-columns: 128px 1fr 40px; font-size: 15px; }
@@ -295,7 +306,7 @@ time { color: var(--grey); }
   .card, .fade { transition: transform 1.1s var(--glide), opacity .7s; transition-delay: var(--wait, 0s); }
   .js .fade:not(.in) { opacity: 0; transform: translateY(36px); }
   .js .card:not(.in) { opacity: 0; transform: translateX(-90px); }
-  .js .card:nth-child(even):not(.in) { transform: translateX(90px); }
+  .js .card:nth-child(odd):not(.wide):not(.in) { transform: translateX(90px); }
   .js .bars:not(.in) i { transform: scaleX(0); }
   .js .line:not(.in)::before { transform: scaleX(0); }
 
@@ -312,7 +323,7 @@ time { color: var(--grey); }
   ::view-transition-group(*) { animation-duration: .6s; animation-timing-function: var(--glide); }
 }
 @media (max-width: 800px) and (prefers-reduced-motion: no-preference) {
-  .js .card:not(.in), .js .card:nth-child(even):not(.in) { transform: translateY(48px); }
+  .js .card:not(.in), .js .card:nth-child(odd):not(.wide):not(.in) { transform: translateY(48px); }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

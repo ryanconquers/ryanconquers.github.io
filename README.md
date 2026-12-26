@@ -4,6 +4,7 @@ A plain static website: no frameworks and no build step.
 
 - `index.html` is the home page, and `about.html` is the about page.
 - `work/` has one page for each project.
+- `regime/` is the Regime Engine. Its source is the `frontend` folder in the Quantified-Beta repository, so change it there and copy it here.
 - `images/` has the app screens and charts.
 - `style.css` holds the look of every page. The colours are at the top.
 - `motion.js` makes things slide and fade in as you scroll.
