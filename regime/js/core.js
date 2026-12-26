@@ -5,8 +5,9 @@
 const E = window.ENGINE;
 const REGIMES = E.regimes;
 const SHORT = ["On", "Late", "Trans", "Post", "Off"];
-const COLOUR = ["#1baf7a", "#c98a0a", "#d063b8", "#4a8df0", "#d83a34"];
-const INK = "#e6e8eb", INK2 = "#a4abb3", INK3 = "#7f8790", LINE = "#24282d", PAPER = "#101214";
+const OFF = 4;                                      // Risk-Off, the regime that matters most
+const COLOUR = ["#12a594", "#4a8df0", "#c060d0", "#d08a20", "#f0435a"];
+const INK = "#f2f4f8", INK2 = "#a3abba", INK3 = "#7d8698", LINE = "#222835", PAPER = "#131720";
 
 const DAYS = E.days.map(d => new Date(Date.UTC(+d.slice(0, 4), +d.slice(4, 6) - 1, +d.slice(6))));
 const LAST = DAYS.length - 1;
@@ -42,6 +43,27 @@ const best = p => p.indexOf(Math.max(...p));
 const today = i => at(E.hmm, i);                    // regime now, from the HMM
 const ahead = i => at(E.ensemble, i, START);        // regime in five days, from the blend
 const TOP_TODAY = DAYS.map((_, i) => best(today(i)));
+
+/* Each day as the average of itself and the days before it. The daily reading
+   jumps around, so charts use this. It never looks ahead. */
+function trailing(table, days) {
+  return table.map(row => {
+    let sum = 0;
+    return row.map((v, i) => { sum += v - (i >= days ? row[i - days] : 0); return sum / Math.min(i + 1, days); });
+  });
+}
+const SMOOTH = trailing(E.hmm, 21);
+
+/* Stretches where Risk-Off was the likeliest regime on that average: [first, last] */
+const STRESS = (() => {
+  const out = [];
+  DAYS.forEach((_, i) => {
+    if (SMOOTH[OFF][i] < 500) return;
+    const last = out[out.length - 1];
+    if (last && last[1] === i - 1) last[1] = i; else out.push([i, i]);
+  });
+  return out;
+})();
 
 /* The regime that really followed, once five days have passed. */
 const outcome = i => i + E.horizon <= LAST ? TOP_TODAY[i + E.horizon] : null;

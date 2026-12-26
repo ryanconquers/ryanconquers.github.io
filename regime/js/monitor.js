@@ -1,4 +1,4 @@
-/* The main screen: one date, everything the engine said that day. */
+/* The main screen: one day, one chart, and a player to move through time. */
 "use strict";
 
 const MEMBER_NAMES = { hmm: "HMM", bnn: "Bayesian net", chronos: "Chronos", timesfm: "TimesFM" };
@@ -6,90 +6,71 @@ const MEMBER_NAMES = { hmm: "HMM", bnn: "Bayesian net", chronos: "Chronos", time
 /* Dates worth jumping to: changepoint alarms, and the first Risk-Off day after
    a month without one. Both use only what was known on the day. */
 const EVENTS = (() => {
-  const found = E.alarms.map(i => ({ i, text: "Changepoint alarm" }));
+  const found = E.alarms.map(i => ({ i, text: "Break alarm" }));
   let last = -99;
   TOP_TODAY.forEach((k, i) => {
-    if (k !== 4) return;
-    if (i - last > 21 && i > 21) found.push({ i, text: "HMM turns Risk-Off" });
+    if (k !== OFF) return;
+    if (i - last > 21 && i > 21) found.push({ i, text: "Turned Risk-Off" });
     last = i;
   });
   return found.sort((a, b) => a.i - b.i);
 })();
 
+const ICON = {
+  play: "M7 4.5v15l12-7.5z", stop: "M7 5h4v14H7zM13 5h4v14h-4z",
+  back: "M18 5v14l-9-7zM6 5h2v14H6z", next: "M6 5v14l9-7zM16 5h2v14h-2z",
+};
+const icon = name => svg("svg", { viewBox: "0 0 24 24", "aria-hidden": "true" }, svg("path", { d: ICON[name] }));
+
 function buildMonitor(root) {
-  const group = new Group({ from: START, to: END, cursor: END, onCursor: i => { showDay(i); overview.drawCursor(); } });
+  const group = new Group({ from: START, to: END, cursor: dayOf("2020-03-12"), onCursor: i => { showDay(i); strip.drawCursor(); landscape.draw(); } });
   const alarmSet = new Set(E.alarms);
 
-  /* ---- charts ---- */
+  /* ---- the main chart ---- */
   const price = new Pane(group, {
-    title: "Nifty 50", kind: "tall", log: true, ticks: 4,
-    range: (a, b) => { const [lo, hi] = extent(E.nifty, a, b); return [lo * .985, hi * 1.03]; },
-    read: i => `${number(E.nifty[i], 1)}   ${i ? signed(100 * (E.nifty[i] / E.nifty[i - 1] - 1), 2) + "%" : ""}`,
+    title: "Nifty 50", kind: "bare", log: true, ticks: 4,
+    range: (a, b) => { const [lo, hi] = extent(E.nifty, a, b); return [lo * .95, hi * 1.07]; },
     follow: i => E.nifty[i],
-    paint(p) {
-      p.line(E.nifty);
-      const close = p.group.to - p.group.from < 900;
-      E.alarms.forEach(i => p.mark(i, close ? "Alarm" : "", 10));
-    },
+    paint(p) { p.glow(E.nifty); p.line(E.nifty, { width: 2 }); p.stress(E.nifty); },
   });
-  const now = new Pane(group, {
-    title: "Regime today", note: "HMM, stronger colour means higher probability", kind: "lanes",
-    read: i => { const k = TOP_TODAY[i]; return [swatch(k), `${REGIMES[k]} ${percent(today(i)[k])}`]; },
-    paint: p => p.lanes(E.hmm),
-  });
-  const next = new Pane(group, {
-    title: "Regime in 5 days", note: "blend of four models", kind: "lanes",
-    read: i => { const p = ahead(i); if (!p) return "not run on this day"; const k = best(p); return [swatch(k), `${REGIMES[k]} ${percent(p[k])}`]; },
-    paint(p) {
-      p.lanes(E.ensemble, START);
-      p.empty("Training years, no forecasts", p.group.from, START);
-      if (!group.hide) p.empty("Not run after 2024", END, p.group.to);
-    },
-  });
-  const change = new Pane(group, {
-    title: "Chance of a break", note: "changepoint in the last 10 days, alarm above 50%", ticks: 2, levels: [0, .5, 1],
-    range: () => [0, 1], format: v => `${v * 100}%`,
-    read: i => E.change[i] == null ? "–" : `${Math.round(E.change[i] * 100)}%`, follow: i => E.change[i],
-    paint(p) { p.area(E.change, { colour: INK2, alpha: .3 }); p.line(E.change, { colour: INK2, width: 1 }); p.level(.5); },
-  });
-  const vix = new Pane(group, {
-    title: "India VIX", ticks: 4, range: (a, b) => { const [lo, hi] = extent(E.vix, a, b); return [lo * .9, hi * 1.05]; },
-    read: i => number(E.vix[i], 1), follow: i => E.vix[i], paint: p => p.line(E.vix, { colour: INK2, width: 1.2 }),
+  const danger = new Pane(group, {
+    title: "Chance of Risk-Off, 21-day average", levels: [0, 500, 1000], range: () => [0, 1000], format: v => `${v / 10}%`,
+    read: i => percent(SMOOTH[OFF][i]), follow: i => SMOOTH[OFF][i], paint: p => p.danger(SMOOTH[OFF]),
   });
   const axis = new DateAxis(group);
+  const landscape = buildLandscape(group);
 
-  const overview = buildOverview(group);
-  const plain = group.draw.bind(group);
-  group.draw = () => { plain(); overview.draw(); marks(); };
+  const vix = new Pane(group, {
+    title: "India VIX", ticks: 3, range: (a, b) => { const [lo, hi] = extent(E.vix, a, b); return [lo * .85, hi * 1.08]; },
+    read: i => number(E.vix[i], 1), follow: i => E.vix[i], paint: p => { p.glow(E.vix); p.line(E.vix, { width: 1.6 }); },
+  });
+  const change = new Pane(group, {
+    title: "Chance of a break in the last 10 days", ticks: 2, levels: [0, .5, 1], range: () => [0, 1], format: v => `${v * 100}%`,
+    read: i => E.change[i] == null ? "–" : `${Math.round(E.change[i] * 100)}%`, follow: i => E.change[i],
+    paint(p) { p.area(E.change, { colour: INK2, alpha: .25 }); p.line(E.change, { colour: INK2, width: 1.2 }); p.level(.5); },
+  });
 
-  /* ---- controls ---- */
-  const ranges = [["3 months", 63], ["1 year", 252], ["2019 to 2024", "engine"], ["All years", "all"]];
-  const setRange = r => {
-    if (r === "engine") group.window(START, END);
-    else if (r === "all") group.window(0, LAST);
-    else { const from = clamp(group.pinned - Math.round(r * .7), 0, LAST - r); group.window(from, from + r); }
-    group.point(group.pinned);
-  };
-  const rangeButtons = ranges.map(([text, r]) => el("button", { type: "button", onclick: () => setRange(r) }, text));
-  const marks = () => {
-    const { from, to } = group;
-    const on = from === START && to === END ? 2 : from === 0 && to === LAST ? 3 : to - from === 63 ? 0 : to - from === 252 ? 1 : -1;
-    rangeButtons.forEach((b, n) => b.setAttribute("aria-pressed", n === on));
-  };
-
+  /* ---- the player ---- */
   let timer = null;
-  const play = el("button", { type: "button", class: "play", onclick: () => replay() }, "Replay");
-  const hide = el("button", { type: "button", "aria-pressed": "false", onclick: () => blind(!group.hide) }, "Hide the future");
+  const strip = buildStrip(group, () => stop());
+  const playButton = el("button", { type: "button", class: "play", "aria-label": "Replay", onclick: () => replay() }, icon("play"));
+  const date = el("input", { type: "date", "aria-label": "Date", min: isoDate(0), max: isoDate(LAST), onchange: e => { if (e.target.value) { stop(); group.pin(dayOf(e.target.value)); } } });
+  const hide = el("button", { type: "button", class: "switch", role: "switch", "aria-checked": "false", onclick: () => blind(!group.hide) }, el("i"), "Hide the future");
+  const player = el("div", { class: "player", role: "group", "aria-label": "Player" },
+    el("button", { type: "button", "aria-label": "Last event", onclick: () => jump(-1) }, icon("back")), playButton,
+    el("button", { type: "button", "aria-label": "Next event", onclick: () => jump(1) }, icon("next")),
+    strip.node, date, hide);
+
   function blind(on) {
-    group.hide = on; hide.setAttribute("aria-pressed", on);
+    group.hide = on; hide.setAttribute("aria-checked", on);
     group.cursor = group.pinned; group.draw(); group.point(group.pinned);
   }
-  function stop() { clearInterval(timer); timer = null; play.textContent = "Replay"; }
+  function stop() { clearInterval(timer); timer = null; playButton.replaceChildren(icon("play")); playButton.setAttribute("aria-label", "Replay"); }
   function replay() {
     if (timer) return stop();
     if (group.pinned >= END - 1) group.pinned = dayOf("2020-01-15");
     if (group.to - group.from > 260) { group.from = Math.max(0, group.pinned - 190); group.to = Math.min(LAST, group.from + 252); }
-    blind(true); play.textContent = "Stop";
+    blind(true); playButton.replaceChildren(icon("stop")); playButton.setAttribute("aria-label", "Pause");
     timer = setInterval(() => group.pinned >= LAST ? stop() : group.pin(group.pinned + 1), 110);
   }
   const step = n => { stop(); group.pin(group.pinned + n); };
@@ -99,94 +80,89 @@ function buildMonitor(root) {
     if (go != null) { stop(); group.pin(go); }
   };
 
-  const date = el("input", { type: "date", "aria-label": "Date", min: isoDate(0), max: isoDate(LAST), onchange: e => { if (e.target.value) { stop(); group.pin(dayOf(e.target.value)); } } });
-  const controls = el("div", { class: "controls" },
-    el("div", { class: "set" },
-      el("button", { type: "button", "aria-label": "One day back", onclick: () => step(-1) }, "‹"), date,
-      el("button", { type: "button", "aria-label": "One day forward", onclick: () => step(1) }, "›")),
-    el("div", { class: "set" },
-      el("button", { type: "button", onclick: () => jump(-1) }, "Last event"),
-      el("button", { type: "button", onclick: () => jump(1) }, "Next event")),
-    el("div", { class: "set" }, rangeButtons),
-    el("div", { class: "set end" }, hide, play));
+  const ranges = [["3M", "3 months", 63], ["1Y", "1 year", 252], ["2019–24", "2019 to 2024", "engine"], ["All", "All years", "all"]];
+  const setRange = r => {
+    if (r === "engine") group.window(START, END);
+    else if (r === "all") group.window(0, LAST);
+    else { const from = clamp(group.pinned - Math.round(r * .7), 0, LAST - r); group.window(from, from + r); }
+    group.point(group.pinned);
+  };
+  const rangeButtons = ranges.map(([text, name, r]) => el("button", { type: "button", "aria-label": name, onclick: () => setRange(r) }, text));
+  const marks = () => {
+    const { from, to } = group;
+    const on = from === START && to === END ? 2 : from === 0 && to === LAST ? 3 : to - from === 63 ? 0 : to - from === 252 ? 1 : -1;
+    rangeButtons.forEach((b, n) => b.setAttribute("aria-pressed", n === on));
+  };
+  const plain = group.draw.bind(group);
+  group.draw = () => { plain(); strip.draw(); landscape.draw(); marks(); };
 
-  /* ---- the panel for one day ---- */
-  const reading = el("p", { class: "reading", "aria-live": "off" });
-  const side = el("aside", { class: "side", "aria-label": "Readings for the chosen day" });
-
-  const bar = (k, p) => el("td", { class: "bar" }, p == null ? "–" : [
-    el("span", { class: "track" }, el("i", { style: `width:${p / 10}%;background:${COLOUR[k]}` })), el("b", {}, percent(p))]);
+  /* ---- readings for the chosen day ---- */
+  const state = el("div", { class: "state" }), stats = el("dl", { class: "stats" }), ahead5 = el("aside", { class: "card ahead" });
+  const votes = el("section", { class: "card" }), events = el("section", { class: "card" });
+  const stat = (name, value, note) => el("div", {}, el("dt", {}, name), el("dd", {}, value), el("dd", { class: "small" }, note));
 
   function showDay(i) {
-    const p0 = today(i), p5 = ahead(i), k0 = best(p0);
-    reading.replaceChildren(...sentence(i, p0, p5));
+    const p0 = today(i), p5 = ahead(i), k0 = best(p0), k5 = p5 && best(p5);
     date.value = isoDate(i);
+    root.style.setProperty("--regime", COLOUR[k0]);
 
-    const table = el("table", { class: "ladder" },
-      el("thead", {}, el("tr", {}, el("th", {}, "Regime"), el("th", {}, "Today"), el("th", {}, "In 5 days"))),
-      el("tbody", {}, REGIMES.map((_, k) => el("tr", { class: k === k0 ? "is-top" : "" },
-        el("th", { scope: "row" }, regimeName(k)), bar(k, p0[k]), bar(k, p5 && p5[k])))));
+    const sure = Math.round(p0[k0] / 10);
+    state.replaceChildren(el("p", { class: "when" }, longDate(i)), el("h1", {}, REGIMES[k0]),
+      el("p", { class: "say" }, `${sure}% sure today. `, p5 ? [`In five days, `, el("b", {}, REGIMES[k5]), ` at ${percent(p5[k5])}.`]
+        : i < START ? "The models were still learning from these years." : "The five-day forecast was not run after 2024."));
 
-    side.replaceChildren(
-      el("section", {}, table),
-      ...[membersTable(i, p5), setBox(i), outcomeBox(i, p5), eventsBox(i)].filter(Boolean));
+    const move = i ? 100 * (E.nifty[i] / E.nifty[i - 1] - 1) : 0, record = calls(i);
+    stats.replaceChildren(
+      stat("Nifty 50", number(E.nifty[i], 0), `${signed(move, 2)}% on the day`),
+      stat("India VIX", number(E.vix[i], 1), E.vix[i] > 25 ? "high" : E.vix[i] < 14 ? "low" : "normal"),
+      stat("Chance of a break", E.change[i] == null ? "–" : `${Math.round(E.change[i] * 100)}%`, alarmSet.has(i) ? "alarm today" : "alarm above 50%"),
+      ...record.length >= 20 ? [stat("Recent forecasts", `${record.filter(Boolean).length}/${record.length}`, "came true")] : []);
+
+    ahead5.replaceChildren(el("h2", {}, "In five days"), ...p5 ? forecast(i, p5, k5) : [el("p", { class: "quiet" }, "No forecast for this day. The full engine covers 2019 to 2024.")]);
+    votes.replaceChildren(el("h2", {}, "What each model says"), p5 ? votesTable(i, p5) : el("p", { class: "quiet" }, "No forecast for this day."));
+    const past = EVENTS.filter(e => e.i <= i).slice(-6).reverse();
+    events.replaceChildren(el("h2", {}, "Latest events"), el("ul", { class: "events" }, past.map(e => el("li", {},
+      el("button", { type: "button", onclick: () => { stop(); group.pin(e.i); } }, el("span", {}, e.text), el("time", {}, longDate(e.i)))))));
   }
 
-  function sentence(i, p0, p5) {
-    const k0 = best(p0), out = [el("strong", {}, regimeName(k0)), ` today, ${percent(p0[k0])} sure. `];
-    if (!p5) return [...out, el("span", { class: "quiet" }, i < START ? "The model was still learning from these years." : "The five-day blend was not run after 2024.")];
-    const k5 = best(p5), sure = p5[k5];
-    out.push("In five days: ", el("strong", {}, regimeName(k5)), `, ${percent(sure)}. `);
-    const votes = Object.values(E.members).filter(m => best(at(m, i, START)) === k5).length;
-    const mood = alarmSet.has(i) ? "Changepoint alarm today." :
-      sure < 400 ? "Low conviction. Treat it as a guess." :
-      votes === 4 ? "All four models agree." : `${votes} of 4 models agree.`;
-    out.push(el("span", { class: "quiet" }, mood));
-    return out;
+  /* Was each of the last 60 forecasts right? Only those whose five days are over. */
+  function calls(i) {
+    const due = [];
+    for (let j = Math.max(START, i - E.horizon - 59); j <= Math.min(END, i - E.horizon); j++) due.push(best(ahead(j)) === outcome(j));
+    return i > END + E.horizon ? [] : due;
   }
 
-  function membersTable(i, p5) {
-    if (!p5) return null;
+  function forecast(i, p5, k5) {
+    const code = E.sets.ACI[i - E.setStart], known = !group.hide, k = outcome(i);
+    const agree = Object.values(E.members).filter(m => best(at(m, i, START)) === k5).length;
+    return [
+      el("ul", { class: "odds" }, p5.map((v, j) => el("li", { class: j === k5 ? "is-top" : "" },
+        el("span", {}, REGIMES[j]), el("b", {}, percent(v)), el("i", { class: "track" }, el("i", { style: `width:${v / 10}%;background:${COLOUR[j]}` }))))),
+      el("dl", { class: "facts" },
+        el("div", {}, el("dt", {}, "Models that agree"), el("dd", {}, `${agree} of 4`)),
+        code == null ? null : el("div", {}, el("dt", {}, "Cannot rule out"), el("dd", {}, `${REGIMES.filter((_, j) => code >> j & 1).length} of 5`)),
+        el("div", {}, el("dt", {}, "What happened"), el("dd", {}, known ? `${REGIMES[k]}, ${k === k5 ? "right" : "wrong"}` : "Hidden"))),
+    ];
+  }
+
+  function votesTable(i, p5) {
     const row = (name, p, strong) => el("tr", { class: strong ? "is-top" : "" }, el("th", { scope: "row" }, name),
-      p.map((v, k) => el("td", { class: k === best(p) ? "cell lead" : "cell" },
-        el("i", { style: `background:${COLOUR[k]};opacity:${v / 1000 * .55}` }), el("span", {}, Math.round(v / 10)))));
-    return el("section", {}, el("h3", {}, "What each model says about day 5", el("small", {}, "%")),
-      el("table", { class: "votes" }, el("thead", {}, el("tr", {}, el("th", {}, ""), SHORT.map(s => el("th", {}, s)))),
-        el("tbody", {}, Object.entries(MEMBER_NAMES).map(([m, name]) => row(name, at(E.members[m], i, START))), row("Blend", p5, true))));
+      p.map((v, k) => el("td", { class: "cell" }, el("i", { style: `background:${COLOUR[k]};opacity:${v / 1000 * .75}` }), el("span", {}, Math.round(v / 10)))));
+    return el("table", { class: "votes" }, el("thead", {}, el("tr", {}, el("th", {}, "Percent"), SHORT.map(s => el("th", {}, s)))),
+      el("tbody", {}, Object.entries(MEMBER_NAMES).map(([m, name]) => row(name, at(E.members[m], i, START))), row("Blend", p5, true)));
   }
 
-  function setBox(i) {
-    const code = E.sets.ACI[i - E.setStart];
-    if (code == null) return null;
-    const inside = REGIMES.map((_, k) => k).filter(k => code >> k & 1);
-    return el("section", {}, el("h3", {}, "Regimes it cannot rule out", el("small", {}, "90% set")),
-      el("p", { class: "chips" }, inside.map(regimeName)));
-  }
-
-  /* How the call turned out. When the future is hidden it stays unknown. */
-  function outcomeBox(i, p5) {
-    if (!p5) return null;
-    const known = !group.hide, k = outcome(i), hit = k === best(p5);
-    const due = []; for (let j = Math.max(START, i - E.horizon - 59); j <= i - E.horizon; j++) due.push(best(ahead(j)) === outcome(j));
-    const right = due.filter(Boolean).length;
-    return el("section", {}, el("h3", {}, "How the call turned out"),
-      el("p", {}, known ? [regimeName(k), el("span", { class: "quiet" }, hit ? "  The call was right." : "  The call was wrong.")]
-        : el("span", { class: "quiet" }, "Not known until five days later.")),
-      due.length < 5 ? null : [el("p", { class: "quiet" }, `Last ${due.length} calls that came due: ${right} right`),
-        el("div", { class: "ticks", "aria-hidden": "true" }, due.map(h => el("i", { class: h ? "hit" : "" })))]);
-  }
-
-  function eventsBox(i) {
-    const past = EVENTS.filter(e => e.i <= i).slice(-5).reverse();
-    return past.length ? el("section", {}, el("h3", {}, "Latest events"),
-      el("ul", { class: "events" }, past.map(e => el("li", {}, el("button", { type: "button", onclick: () => { stop(); group.pin(e.i); } },
-        el("time", {}, longDate(e.i)), e.text))))) : null;
-  }
-
-  root.append(reading, controls,
-    el("div", { class: "desk" },
-      el("div", { class: "stack" }, price.node, now.node, next.node, change.node, vix.node, axis.node, overview.node), side));
-  root.classList.add("monitor");
+  root.append(
+    el("div", { class: "first" },
+      el("div", { class: "hero" }, state, stats),
+      el("div", { class: "main" },
+        el("section", { class: "card chart" },
+          el("header", {}, el("h2", {}, "Nifty 50"), el("p", { class: "quiet" }, "Red marks stress: Risk-Off above 50%"), el("div", { class: "pills" }, rangeButtons)),
+          price.node, danger.node, axis.node),
+        ahead5),
+      player),
+    el("section", { class: "card wide" }, el("header", {}, el("h2", {}, "Regime landscape"), el("p", { class: "quiet" }, "A ridge rises when that regime is likely. Drag to turn it.")), landscape.node),
+    el("div", { class: "cols" }, el("section", { class: "card" }, vix.node), el("section", { class: "card" }, change.node), votes, events));
   marks(); showDay(group.pinned);
 
   return {
@@ -201,43 +177,31 @@ function buildMonitor(root) {
   };
 }
 
-/* The strip at the bottom: all years, with a window you can drag or resize. */
-function buildOverview(main) {
-  const full = new Group({ from: 0, to: LAST, cursor: 0 });
-  const strip = new Pane(full, {
-    title: "All years", kind: "overview", log: true, levels: [], range: () => extent(E.nifty, 0, LAST),
-    paint(p) {
-      full.hide = main.hide; full.pinned = main.pinned;
-      p.line(E.nifty, { colour: INK3, width: 1 });
-      const c = p.ctx, a = p.x(main.from), b = p.x(main.to);
-      c.fillStyle = INK; c.globalAlpha = .08; c.fillRect(a, 0, b - a, p.h); c.globalAlpha = 1;
-      c.fillRect(a, 0, 2, p.h); c.fillRect(b - 2, 0, 2, p.h);
-      c.fillStyle = INK3; c.textBaseline = "top"; c.fillText("Training years", 6, 5);
-      c.fillRect(p.x(E.trainEnd), 0, 1, p.h);
-    },
-  });
-  strip.drawCursor = function () {
-    const c = this.size(this.over); if (this.w < 60) return;
-    c.fillStyle = INK; c.globalAlpha = .75; c.fillRect(Math.round(this.x(main.cursor)), 0, 1, this.h);
+/* All years in one thin strip. Press or drag to move through time. */
+function buildStrip(main, touched) {
+  const canvas = el("canvas"), over = el("canvas"), node = el("div", { class: "strip" }, canvas, over);
+  const x = i => i / LAST * node.clientWidth;
+  const context = target => {
+    const ratio = devicePixelRatio || 1; target.width = node.clientWidth * ratio; target.height = node.clientHeight * ratio;
+    const c = target.getContext("2d"); c.setTransform(ratio, 0, 0, ratio, 0, 0); return c;
   };
-  strip.plot.replaceWith(strip.plot = strip.plot.cloneNode(false));   // drop the usual cursor handling
-  strip.plot.append(strip.base, strip.over);
-  new ResizeObserver(() => strip.draw()).observe(strip.plot);
-  let grab = null;
-  const day = e => { const b = strip.plot.getBoundingClientRect(); return Math.round((e.clientX - b.left) / (b.width - GUTTER) * LAST); };
-  strip.plot.addEventListener("pointerdown", e => {
-    const d = day(e), near = LAST * 10 / strip.plot.clientWidth;
-    const what = Math.abs(d - main.from) < near ? "from" : Math.abs(d - main.to) < near ? "to" : "move";
-    if (what === "move" && (d < main.from || d > main.to)) { const half = (main.to - main.from) >> 1, from = clamp(d - half, 0, LAST - 2 * half); main.window(from, from + 2 * half); }
-    grab = { what, d, from: main.from, to: main.to }; strip.plot.setPointerCapture(e.pointerId);
-  });
-  strip.plot.addEventListener("pointermove", e => {
-    if (!grab) return;
-    const shift = day(e) - grab.d, span = grab.to - grab.from;
-    if (grab.what === "from") main.window(Math.min(grab.from + shift, grab.to - 20), grab.to);
-    else if (grab.what === "to") main.window(grab.from, Math.max(grab.to + shift, grab.from + 20));
-    else { const from = clamp(grab.from + shift, 0, LAST - span); main.window(from, from + span); }
-  });
-  for (const end of ["pointerup", "pointercancel"]) strip.plot.addEventListener(end, () => { grab = null; });
-  return strip;
+  function draw() {
+    const c = context(canvas), h = node.clientHeight; if (!h) return;
+    const end = main.hide ? main.pinned : LAST, lo = Math.log(4400), hi = Math.log(28000);
+    c.fillStyle = "#1d2330"; c.beginPath(); c.roundRect(x(main.from), 0, Math.max(6, x(main.to) - x(main.from)), h, 6); c.fill();
+    c.beginPath(); for (let i = 0; i <= end; i += 3) c.lineTo(x(i), h - 5 - (Math.log(E.nifty[i]) - lo) / (hi - lo) * (h - 10));
+    c.strokeStyle = INK3; c.lineWidth = 1.3; c.stroke();
+    c.fillStyle = COLOUR[OFF]; for (const [a, b] of STRESS) if (a <= end) c.fillRect(x(a), h - 3, Math.max(1.5, x(Math.min(b, end)) - x(a)), 3);
+    drawCursor();
+  }
+  function drawCursor() {
+    const c = context(over); c.fillStyle = INK; c.beginPath(); c.roundRect(x(main.cursor) - 1.5, 0, 3, node.clientHeight, 1.5); c.fill();
+  }
+  const go = e => { const b = node.getBoundingClientRect(); main.pin(Math.round(clamp((e.clientX - b.left) / b.width, 0, 1) * LAST)); };
+  let down = false;
+  node.addEventListener("pointerdown", e => { down = true; touched(); node.setPointerCapture(e.pointerId); go(e); });
+  node.addEventListener("pointermove", e => { if (down) go(e); });
+  for (const end of ["pointerup", "pointercancel"]) node.addEventListener(end, () => { down = false; });
+  new ResizeObserver(draw).observe(node);
+  return { node, draw, drawCursor };
 }

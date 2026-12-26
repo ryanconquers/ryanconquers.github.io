@@ -2,7 +2,7 @@
    group draws the same window, so one date lines up across all of them. */
 "use strict";
 
-const GUTTER = 50;                                  // room for the scale on the right
+const GUTTER = 58;                                  // room for the scale on the right
 
 class Group {
   constructor({ from, to, cursor, min = 0, max = LAST, onCursor = () => {} }) {
@@ -79,7 +79,7 @@ class Pane {
     canvas.width = Math.round(this.w * ratio); canvas.height = Math.round(this.h * ratio);
     const ctx = canvas.getContext("2d");
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-    ctx.font = '11px "Plex Condensed", sans-serif';
+    ctx.font = '12px Geist, sans-serif';
     return ctx;
   }
 
@@ -97,9 +97,6 @@ class Pane {
       [this.lo, this.hi] = this.range(from, edge);
       if (this.lo === this.hi) this.hi += 1;
     }
-    for (const { i } of dateTicks(this.group, this.w - GUTTER)) {
-      c.fillStyle = LINE; c.fillRect(Math.round(this.x(i)), 0, 1, this.h);
-    }
     if (this.range) for (const v of this.levels || niceTicks(this.lo, this.hi, this.ticks)) {
       const y = Math.round(this.y(v));
       c.fillStyle = LINE; c.fillRect(0, y, this.w - GUTTER, 1);
@@ -114,12 +111,12 @@ class Pane {
     if (this.read) this.value.replaceChildren(...[this.read(i) ?? "–"].flat());
     if (i < this.group.from || i > this.group.to) return;
     const x = Math.round(this.x(i));
-    c.fillStyle = INK; c.globalAlpha = .75; c.fillRect(x, 0, 1, this.h); c.globalAlpha = 1;
+    c.fillStyle = INK; c.globalAlpha = .5; c.fillRect(x, 0, 1, this.h); c.globalAlpha = 1;
     const v = this.follow ? this.follow(i) : null;
     if (v != null && this.range) {
       const y = this.y(v);
-      c.beginPath(); c.arc(x + .5, y, 3.5, 0, 7); c.fillStyle = INK; c.fill();
-      c.lineWidth = 2; c.strokeStyle = PAPER; c.stroke();
+      c.beginPath(); c.arc(x + .5, y, 5, 0, 7); c.fillStyle = INK; c.fill();
+      c.lineWidth = 3; c.strokeStyle = PAPER; c.stroke();
     }
   }
 
@@ -155,43 +152,45 @@ class Pane {
     keep.reverse().forEach(n => c.lineTo(this.x(days[n]), this.y(low[n])));
     c.closePath(); c.globalAlpha = alpha; c.fillStyle = colour; c.fill(); c.globalAlpha = 1;
   }
-  /* Five lanes, one for each regime. The stronger the colour, the higher the
-     probability, so the lane you see is the regime and the strength is the belief. */
-  lanes(table, offset = 0) {
-    const c = this.ctx, { from, to, edge } = this.group, room = this.w - GUTTER, tall = this.h / 5;
-    const a = Math.max(from, offset), b = Math.min(edge, offset + table[0].length - 1);
-    const wide = room / (to - from), pixel = Math.max(1, wide);
-    c.textBaseline = "middle";
-    for (let k = 0; k < 5; k++) {
-      c.fillStyle = INK3; c.fillText(SHORT[k], room + 6, (k + .5) * tall + .5);
-      c.fillStyle = LINE; c.fillRect(0, Math.round((k + 1) * tall) - 1, room, 1);
-      c.fillStyle = COLOUR[k];
-      const y = Math.round(k * tall) + 1, h = Math.round((k + 1) * tall) - y - 2;
-      if (wide >= 1) {
-        for (let i = a; i <= b; i++) {
-          c.globalAlpha = table[k][i - offset] / 1000;
-          const x = Math.max(0, this.x(i) - wide / 2);
-          c.fillRect(x, y, Math.min(pixel + .3, room - x), h);
-        }
-      } else {                                       // many days in one pixel: use their average
-        for (let x = Math.floor(this.x(a)); x <= this.x(b); x++) {
-          const i0 = clamp(Math.floor(from + x / wide), a, b), i1 = clamp(Math.floor(from + (x + 1) / wide), i0 + 1, b + 1);
-          let sum = 0; for (let i = i0; i < i1; i++) sum += table[k][i - offset];
-          c.globalAlpha = sum / (i1 - i0) / 1000; c.fillRect(x, y, 1, h);
-        }
-      }
-      c.globalAlpha = 1;
+  /* How likely Risk-Off is, as a red area. Values are out of 1000. */
+  danger(values) {
+    this.area(values, { colour: COLOUR[OFF], alpha: .28 });
+    this.line(values, { colour: COLOUR[OFF], width: 1.8 });
+  }
+  /* Red behind the days of stress, and the line itself turns red there. */
+  stress(values, scale = v => v) {
+    const c = this.ctx, { from, edge } = this.group;
+    for (const [first, last] of STRESS) {
+      const a = Math.max(first, from), b = Math.min(last, edge);
+      if (b < a) continue;
+      const x = this.x(a), wide = Math.max(2, this.x(b) - x), fade = c.createLinearGradient(0, 0, 0, this.h);
+      fade.addColorStop(0, COLOUR[OFF] + "00"); fade.addColorStop(1, COLOUR[OFF] + "38");
+      c.fillStyle = fade; c.fillRect(x, 0, wide, this.h);
+      c.beginPath();
+      for (let i = a; i <= b; i++) c.lineTo(this.x(i), this.y(scale(values[i])));
+      c.lineWidth = 2.5; c.lineJoin = "round"; c.strokeStyle = COLOUR[OFF]; c.stroke();
     }
+  }
+  glow(values, { offset = 0, colour = INK } = {}) {
+    const c = this.ctx, { from, edge } = this.group;
+    const a = Math.max(from, offset), b = Math.min(edge, offset + values.length - 1);
+    if (b <= a) return;
+    const fade = c.createLinearGradient(0, 0, 0, this.h);
+    fade.addColorStop(0, colour + "2e"); fade.addColorStop(1, colour + "00");
+    c.beginPath(); c.moveTo(this.x(a), this.h);
+    for (let i = a; i <= b; i++) c.lineTo(this.x(i), this.y(values[i - offset]));
+    c.lineTo(this.x(b), this.h); c.closePath(); c.fillStyle = fade; c.fill();
   }
   level(v, dash = [3, 3]) {
     const c = this.ctx; c.beginPath(); c.setLineDash(dash); c.strokeStyle = INK3; c.lineWidth = 1;
     c.moveTo(0, this.y(v)); c.lineTo(this.w - GUTTER, this.y(v)); c.stroke(); c.setLineDash([]);
   }
-  mark(i, text, y = 9) {
+  /* A small flag on one day. */
+  mark(i, text) {
     if (i < this.group.from || i > this.group.edge) return;
-    const c = this.ctx, x = this.x(i), flip = x > this.w - GUTTER - 90;
-    c.fillStyle = INK; c.beginPath(); c.moveTo(x - 4, y - 5); c.lineTo(x + 4, y - 5); c.lineTo(x, y + 2); c.fill();
-    if (text) { c.fillStyle = INK2; c.textBaseline = "middle"; c.textAlign = flip ? "right" : "left"; c.fillText(text, x + (flip ? -8 : 8), y - 1); c.textAlign = "left"; }
+    const c = this.ctx, x = Math.round(this.x(i));
+    c.fillStyle = INK3; for (let y = 22; y < this.h; y += 6) c.fillRect(x, y, 1, 2);
+    c.fillStyle = INK2; c.textBaseline = "middle"; c.textAlign = "center"; c.fillText(text, clamp(x, 24, this.w - GUTTER - 24), 12); c.textAlign = "left";
   }
   /* Say why there is nothing to see. */
   empty(text, a, b) {
@@ -201,27 +200,27 @@ class Pane {
   }
 }
 
-/* The date scale, drawn once under a stack of panes. */
+/* The date scale, drawn once under a stack of panes. The chosen date sits on
+   it as a tag, and any label the tag would touch is left out. */
 class DateAxis extends Pane {
   constructor(group) { super(group, { title: "Dates", kind: "axis", paint: () => {} }); }
-  draw() {
-    const c = this.ctx = this.size(this.base);
-    if (this.w < 60) return;
-    c.fillStyle = INK3; c.textBaseline = "middle";
-    let free = 0;
-    for (const { i, text } of dateTicks(this.group, this.w - GUTTER)) {
-      const x = this.x(i) + 4;
-      if (x < free || x + c.measureText(text).width > this.w - GUTTER + 20) continue;
-      c.fillText(text, x, this.h / 2); free = x + c.measureText(text).width + 10;
-    }
-    this.drawCursor();
-  }
+  draw() { this.drawCursor(); }
   drawCursor() {
-    const c = this.size(this.over), i = this.group.cursor;
-    if (i < this.group.from || i > this.group.to || this.w < 60) return;
-    const text = longDate(i), w = c.measureText(text).width + 12, x = clamp(this.x(i) - w / 2, 0, this.w - w);
-    c.fillStyle = PAPER; c.fillRect(x - 26, 0, w + 52, this.h);   // cover any year label underneath
-    c.fillStyle = INK; c.fillRect(x, 0, w, this.h); c.fillStyle = PAPER; c.textBaseline = "middle"; c.fillText(text, x + 6, this.h / 2 + .5);
+    const c = this.size(this.base), i = this.group.cursor, room = this.w - GUTTER;
+    if (this.w < 60) return;
+    c.textBaseline = "middle";
+    const inside = i >= this.group.from && i <= this.group.to, text = longDate(i), w = c.measureText(text).width + 18;
+    const tag = inside ? clamp(this.x(i) - w / 2, 0, this.w - w) : -9999;
+    let free = 0;
+    c.fillStyle = INK3;
+    for (const { i: day, text: label } of dateTicks(this.group, room)) {
+      const x = this.x(day), end = x + c.measureText(label).width;
+      if (x < free || end > this.w || x < tag + w + 8 && end > tag - 8) continue;
+      c.fillText(label, x, this.h / 2); free = end + 12;
+    }
+    if (!inside) return;
+    c.fillStyle = INK; c.beginPath(); c.roundRect(tag, 0, w, this.h, 6); c.fill();
+    c.fillStyle = PAPER; c.fillText(text, tag + 9, this.h / 2 + .5);
   }
 }
 
@@ -236,7 +235,7 @@ function extent(values, from, to, offset = 0) {
 
 function niceTicks(lo, hi, count) {
   const raw = (hi - lo) / count, size = 10 ** Math.floor(Math.log10(raw));
-  const step = [1, 2, 2.5, 5, 10].map(m => m * size).find(s => s >= raw) || raw;
+  const step = [1, 2, 2.5, 5, 10].map(m => m * size).find(s => s >= raw * .8) || raw;
   const out = []; for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) out.push(+v.toFixed(6));
   return out;
 }
@@ -244,7 +243,7 @@ function niceTicks(lo, hi, count) {
 /* First trading day of each year, quarter, month or week, whichever fits. */
 function dateTicks({ from, to }, width) {
   const span = to - from, out = [];
-  const room = days => days / span * width > 46;
+  const room = days => days / span * width > 60;
   const unit = room(5) ? "week" : room(21) ? "month" : room(63) ? "quarter" : "year";
   for (let i = from + 1; i <= to; i++) {
     const d = DAYS[i], p = DAYS[i - 1], m = d.getUTCMonth(), newMonth = m !== p.getUTCMonth();

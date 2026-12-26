@@ -10,8 +10,16 @@ function svg(tag, attributes = {}, ...children) {
   return node;
 }
 
-const finding = (title, text) => el("header", { class: "finding" }, el("h2", {}, title), el("p", {}, text));
-const box = (title, note, ...content) => el("section", { class: "box" }, el("h3", {}, title), note ? el("p", { class: "note" }, note) : null, ...content);
+const finding = (title, text) => el("header", { class: "finding" }, el("h1", {}, title), el("p", {}, text));
+const box = (title, note, ...content) => el("section", { class: "card" }, el("header", {}, el("h2", {}, title), note ? el("p", { class: "quiet" }, note) : null), ...content);
+const more = (label, ...content) => el("details", {}, el("summary", {}, label), ...content);
+
+/* Three big numbers: [value, what it is, a comparison] */
+const numbers = list => el("dl", { class: "numbers" }, list.map(([value, name, note]) => el("div", {}, el("dd", {}, value), el("dt", {}, name), el("dd", { class: "small" }, note))));
+
+/* Bars from 0 to 100%. rows: [name, share, colour, text] */
+const bars = (rows, line) => el("div", { class: "bars" }, rows.map(([name, v, colour, text]) => el("div", {}, el("span", {}, name),
+  el("i", { class: "track" }, el("i", { style: `width:${100 * v}%;background:${colour}` }), line == null ? null : el("i", { class: "goal", style: `left:${100 * line}%` })), el("b", {}, text ?? share(v)))));
 const share = v => `${(100 * v).toFixed(1)}%`;
 
 /* A plain table. The first cell of each row is its heading. */
@@ -30,59 +38,50 @@ const shade = (k, v, text) => el("td", { class: "cell" }, el("i", { style: `back
 function buildModels(root) {
   const s = E.scores, order = ["ensemble", "timesfm", "hmm", "bnn", "chronos"];
   const names = { ...MEMBER_NAMES, ensemble: "Blend" };
-  const edge = 100 * (s.ensemble.hit - E.unchanged);
+  const caught = E.confusion.map((row, k) => row[k] / row.reduce((a, b) => a + b));
 
-  root.append(finding("The blend beats every model in it, but only just beats “nothing changes”",
-    `On 2022 to 2024 it named the regime five days ahead ${share(s.ensemble.hit)} of the time. Assuming today's regime simply continues gets ${share(E.unchanged)}. The gain is ${edge.toFixed(1)} points, plus far more honest probabilities.`));
+  root.append(finding("Four models are better than one, but only a little better than “nothing changes”",
+    "Each forecast names the regime five trading days ahead. These scores are from 2022 to 2024, years that no model or weight was fitted on."),
+    numbers([[share(s.ensemble.hit), "Blend is right", `${share(E.unchanged)} if you assume nothing changes`],
+      [s.ensemble.loss.toFixed(2), "Log loss, lower is better", `${s.hmm.loss.toFixed(2)} for the best single model`],
+      [s.ensemble.ece.toFixed(3), "Confidence error", `${s.hmm.ece.toFixed(3)} for the best single model`]]));
 
   root.append(el("div", { class: "cols" },
-    box("Scoreboard", "Tested on 2022 to 2024. The blend weights were fitted on 2019 to 2021.",
-      grid(["Model", "Weight", "Right", "Log loss", "Calibration gap"], order.map(m =>
-        [names[m], m === "ensemble" ? "" : share(E.weights[m]), share(s[m].hit), s[m].loss.toFixed(3), s[m].ece.toFixed(3)]), { mark: 0 }),
-      el("p", { class: "note" }, `Lower is better in the last two columns. The HMM row is the “nothing changes” guess. Always answering Late-Cycle would score ${share(E.always)}.`)),
-    box("What it sees and what it misses", "Each row is the regime that really came. The columns show what the blend had said.",
-      grid(["Really was", ...SHORT], E.confusion.map((row, k) => {
+    box("How often each model is right", "The mark shows “nothing changes”.",
+      bars(order.map(m => [names[m], s[m].hit, m === "ensemble" ? INK : INK3]), E.unchanged),
+      more("All scores", grid(["Model", "Weight", "Right", "Log loss", "Confidence error"], order.map(m =>
+        [names[m], m === "ensemble" ? "" : share(E.weights[m]), share(s[m].hit), s[m].loss.toFixed(3), s[m].ece.toFixed(3)]), { mark: 0 }))),
+    box("How often it catches each regime", "Strong on calm trends and stress, weak on the rest.",
+      bars(caught.map((v, k) => [REGIMES[k], v, COLOUR[k]])),
+      more("What it said instead", grid(["Really was", ...SHORT], E.confusion.map((row, k) => {
         const sum = row.reduce((a, b) => a + b);
         return [regimeName(k), ...row.map((v, j) => shade(j, v / sum, `${Math.round(100 * v / sum)}`))];
-      })),
-      el("p", { class: "note" }, "Percent of each row. It is good at Late-Cycle and Risk-Off, and almost blind to Risk-On and Post-Shock."))));
+      }))))));
 
-  root.append(box("When a model says 70%, is it right 70% of the time?",
-    "On the diagonal the confidence is honest. Below it, the model is too sure of itself. Bigger dots hold more days.",
+  root.append(box("When it says 70%, is it right 70% of the time?", "On the dashed line, confidence is honest. Below it, the model is too sure of itself.",
     el("div", { class: "five" }, order.map(m => reliabilityChart(names[m], s[m])))));
 
   root.append(el("div", { class: "cols" },
-    box("What each regime looks like", "Nifty 50 days from Dec 2011 to Dec 2026, labelled by an HMM that learned only up to 2018.",
-      grid(["Regime", "Share of days", "Average day", "Daily swing", "Typical stay", "Longest"], E.profile.map((p, k) =>
-        [regimeName(k), share(p.share), signed(p.mean, 2) + "%", number(p.vol, 2) + "%", p.spell === 1 ? "1 day" : `${p.spell} days`, `${p.longest} days`])),
-      el("p", { class: "note" }, "Only Late-Cycle and Risk-Off can last. Risk-On and Post-Shock usually end after one day, so they act more like labels for good days than like market phases.")),
-    box("Where the market goes next", "Chance of tomorrow's regime, given today's.",
-      grid(["Today", ...SHORT], E.moves.map((row, k) => [regimeName(k), ...row.map((v, j) => shade(j, v, `${Math.round(100 * v)}`))])),
-      el("p", { class: "note" }, "Percent of each row, counted from the daily labels."))));
+    box("Calm and stress last. The others do not", "Longest stay in each regime, in trading days.",
+      bars(E.profile.map((p, k) => [REGIMES[k], p.longest / 154, COLOUR[k], `${p.longest}`])),
+      more("Full profile", grid(["Regime", "Share of days", "Average day", "Daily swing", "Typical stay"], E.profile.map((p, k) =>
+        [regimeName(k), share(p.share), signed(p.mean, 2) + "%", number(p.vol, 2) + "%", p.spell === 1 ? "1 day" : `${p.spell} days`])))),
+    box("Chance the regime is the same tomorrow", "Counted from 15 years of daily labels.",
+      bars(E.moves.map((row, k) => [REGIMES[k], row[k], COLOUR[k]])),
+      more("Where it goes next", grid(["Today", ...SHORT], E.moves.map((row, k) => [regimeName(k), ...row.map((v, j) => shade(j, v, `${Math.round(100 * v)}`))]))))));
 
-  const group = new Group({ from: 0, to: LAST, cursor: dayOf("2020-03-23") });
-  const lookup = E.crisis.day;
-  const week = i => { let n = -1; while (n + 1 < lookup.length && lookup[n + 1] <= i) n++; return n; };
+  const group = new Group({ from: 0, to: LAST, cursor: dayOf("2020-04-23") });
   const bayes = new Pane(group, {
-    title: "Bayesian HMM, Risk-Off", note: "line is the average, band holds 94%", levels: [0, .5, 1], range: () => [0, 1], format: v => `${v * 100}%`,
+    title: "Chance of Risk-Off", levels: [0, .5, 1], range: () => [0, 1], format: v => `${v * 100}%`,
     read: i => `${percent(E.bayesOff[0][i])}, between ${percent(E.bayesOff[1][i])} and ${percent(E.bayesOff[2][i])}`,
     paint(p) {
-      p.between(E.bayesOff[1].map(v => v / 1000), E.bayesOff[2].map(v => v / 1000), { colour: COLOUR[4], alpha: .4 });
-      p.line(E.bayesOff[0].map(v => v / 1000), { colour: COLOUR[4], width: 1.2 });
+      p.between(E.bayesOff[1].map(v => v / 1000), E.bayesOff[2].map(v => v / 1000), { colour: COLOUR[OFF], alpha: .35 });
+      p.line(E.bayesOff[0].map(v => v / 1000), { colour: COLOUR[OFF], width: 1.6 });
     },
   });
-  const crisis = new Pane(group, {
-    title: "Four-market model, crisis", note: "weekly: Nifty, VIX, rupee, 10-year yield", levels: [0, .5, 1], range: () => [0, 1], format: v => `${v * 100}%`,
-    read: i => { const n = week(i); return n < 0 ? "–" : `${Math.round(100 * E.crisis.mean[n])}%`; },
-    paint(p) {
-      p.between(E.crisis.lo, E.crisis.hi, { colour: INK2, alpha: .3, at: n => lookup[n] });
-      const daily = []; E.crisis.day.forEach((d, n) => { daily[d] = E.crisis.mean[n]; });
-      p.line(Array.from({ length: LAST + 1 }, (_, i) => daily[i] ?? null), { colour: INK2, width: 1.2, step: true });
-    },
-  });
-  root.append(box("Two more views of stress", "These read past data with hindsight, so they describe history and never feed the forecast.",
-    el("div", { class: "stack two" }, bayes.node, crisis.node, new DateAxis(group).node),
-    el("p", { class: "note" }, "Handle the first one with care. Its sampler had not fully settled for two of the five regimes (r-hat up to 1.73, where 1.01 is the goal). The Risk-Off regime shown here did settle.")));
+  root.append(box("Fifteen years of stress, with the doubt drawn in", "From the Bayesian version of the HMM. The band holds 94% of its belief.",
+    el("div", { class: "stack one" }, bayes.node, new DateAxis(group).node),
+    el("p", { class: "note" }, "This one looks back with hindsight and never feeds the forecast. Two of its other regimes had not fully settled when sampling stopped (r-hat up to 1.73, the goal is 1.01). Risk-Off, shown here, had.")));
   return { group };
 }
 
@@ -96,7 +95,7 @@ function reliabilityChart(name, score) {
     svg("polyline", { points: score.points.map(([c, h]) => `${X(c)},${Y(h)}`).join(" "), class: "path" }),
     score.points.map(([c, h, n]) => svg("circle", { cx: X(c), cy: Y(h), r: 2.5 + Math.sqrt(n) / 3, class: "dot" },
       svg("title", {}, `Said ${share(c)}, right ${share(h)}, ${n} days`)))),
-    el("figcaption", {}, el("b", {}, name), ` gap ${score.ece.toFixed(3)}`));
+    el("figcaption", {}, el("b", {}, name), ` error ${score.ece.toFixed(3)}`));
 }
 
 /* ================================================================ confidence */
@@ -105,45 +104,38 @@ function buildConfidence(root) {
   const keys = ["ACI", "split", "APS", "mondrian", "naive"];
   let chosen = "ACI";
   const c = E.coverage;
-  root.append(finding("Asked for 90% certainty, it delivers 90%, by naming two or three regimes instead of one",
-    `One forecast is often wrong, so the engine also lists every regime it cannot rule out. With the self-adjusting method the truth was on the list ${share(c.ACI.all)} of the time, and the list held ${c.ACI.size.toFixed(1)} of the 5 regimes on average.`));
+  root.append(finding("It asks for 90% certainty and gets it, by naming two or three regimes instead of one",
+    "One forecast is often wrong. So the engine also lists every regime it cannot rule out, and we count how often the truth was on the list."),
+    numbers([[share(c.ACI.all), "Truth was on the list", "the goal is 90%"], [c.ACI.size.toFixed(1), "Regimes on the list", "out of 5, on average"],
+      [share(c.ACI.regimes[0]), "On Risk-On days", "the weak spot"]]));
 
   const group = new Group({ from: E.setStart, to: END, min: E.setStart, max: END, cursor: END });
-  const setTable = () => REGIMES.map((_, k) => E.sets[chosen].map(code => code >> k & 1 ? 720 : 0));
-  const lists = new Pane(group, {
-    title: "On the list", note: "white marks show the regime that really came", kind: "lanes big",
-    read: i => { const code = E.sets[chosen][i - E.setStart]; return `${REGIMES.filter((_, k) => code >> k & 1).join(", ")}. Came: ${REGIMES[outcome(i)]}`; },
-    paint(p) {
-      p.lanes(setTable(), E.setStart);
-      const x = p.ctx, tall = p.h / 5, wide = Math.max(1.2, (p.w - GUTTER) / (p.group.to - p.group.from));
-      x.fillStyle = INK;
-      for (let i = p.group.from; i <= p.group.to; i++) x.fillRect(p.x(i) - wide / 2, (outcome(i) + .5) * tall - 1.5, wide, 3);
-    },
-  });
   const cover = new Pane(group, {
-    title: "Truth on the list, last 252 days", note: "dashed line is the 90% goal", range: () => [.74, 1], levels: [.8, .9, 1], format: v => `${Math.round(v * 100)}%`,
-    read: i => { const v = E.rolling[chosen][i - E.setStart]; return v == null ? "needs a year of data first" : `${names[chosen]} ${share(v)}`; },
+    title: "Last 252 days", range: () => [.74, 1.01], levels: [.8, .9, 1], format: v => `${Math.round(v * 100)}%`,
+    read: i => { const v = E.rolling[chosen][i - E.setStart]; return v == null ? "needs a year of data first" : share(v); },
     follow: i => E.rolling[chosen][i - E.setStart],
     paint(p) {
-      keys.filter(k => k !== chosen).forEach(k => p.line(E.rolling[k], { offset: E.setStart, colour: "#4b525a", width: 1 }));
-      p.line(E.rolling[chosen], { offset: E.setStart, width: 2 }); p.level(.9);
-      p.empty("First year fills the window", E.setStart, E.setStart + 251);
+      keys.filter(k => k !== chosen).forEach(k => p.line(E.rolling[k], { offset: E.setStart, colour: "#3a4254", width: 1.2 }));
+      p.line(E.rolling[chosen], { offset: E.setStart, width: 2.5 }); p.level(.9);
+      p.empty("The first year fills the window", E.setStart, E.setStart + 251);
     },
   });
-
-  const tables = el("div", { class: "cols" });
-  const paintTables = () => {
-    const mark = keys.indexOf(chosen), pick = n => { chosen = keys[n]; paintTables(); group.draw(); group.point(group.pinned); };
-    tables.replaceChildren(
-      box("Five ways to build the list", "Pick a method to see it in the charts.",
-        grid(["Method", "Truth on list", "List size", "2022", "2023", "2024"], keys.map(k => [names[k], share(c[k].all), c[k].size.toFixed(2), ...c[k].years.map(share)]), { mark, pick }),
-        el("p", { class: "note" }, "Every method got worse in 2024. The self-adjusting one did not fix that: it learns slowly, and each outcome arrives five days late.")),
-      box("The average hides a weak spot", "Truth on the list, split by the regime that really came.",
-        grid(["Method", ...SHORT], keys.map(k => [names[k], ...c[k].regimes.map(share)]), { mark }),
-        el("p", { class: "note" }, "Risk-On days are missed far too often. Tuning each regime by itself lifts Risk-On to 79.5%, but Post-Shock then drops to 75.3%.")));
-  };
-  paintTables();
-  root.append(tables, box("Day by day", null, el("div", { class: "stack two" }, lists.node, cover.node, new DateAxis(group).node)));
+  const buttons = keys.map(k => el("button", { type: "button", onclick: () => pick(k) }, names[k]));
+  const byRegime = el("div"), byYear = el("div");
+  function pick(k) {
+    chosen = k;
+    buttons.forEach((b, n) => b.setAttribute("aria-pressed", String(keys[n] === k)));
+    byRegime.replaceChildren(bars(c[k].regimes.map((v, r) => [REGIMES[r], v, COLOUR[r]]), .9));
+    byYear.replaceChildren(bars(c[k].years.map((v, n) => [String(2022 + n), v, INK]), .9));
+    group.draw(); group.point(group.pinned);
+  }
+  root.append(el("div", { class: "pills" }, buttons),
+    box("How often the truth was on the list", "The dashed line is the goal. Grey lines are the other methods.", el("div", { class: "stack one" }, cover.node, new DateAxis(group).node)),
+    el("div", { class: "cols" },
+      box("Split by the regime that came", "The mark is the 90% goal.", byRegime),
+      box("Split by year", "Every method slipped in 2024. The self-adjusting one learns too slowly to fix it.", byYear)),
+    box("Five ways to build the list", null, grid(["Method", "Truth on list", "List size", ...SHORT], keys.map(k => [names[k], share(c[k].all), c[k].size.toFixed(2), ...c[k].regimes.map(share)]))));
+  pick("ACI");
   return { group };
 }
 
@@ -151,45 +143,47 @@ function buildConfidence(root) {
 function buildStress(root) {
   const first = E.cases[2];
   root.append(finding("In a crash it cuts losses. In a short scare it costs money",
-    "Four real shocks. The engine held less in shares as Risk-Off became more likely. In the Covid crash that nearly halved the worst fall. In 2013 and 2024 it moved too late and ended behind a fixed 75% in shares."));
+    "The engine holds fewer shares as Risk-Off becomes more likely. Here is what that did in four real shocks, for a mix of large, mid and small companies."));
   const group = new Group({ from: first.from, to: first.to, cursor: first.shock });
   const buttons = E.cases.map((c, n) => el("button", { type: "button", onclick: () => show(n) }, c.name));
-  const rebased = (values, i) => 100 * values[i] / values[group.from];
-  const styles = [["Nifty 50", "nifty", { width: 2 }], ["Midcap 100", "midcap", { colour: INK2, width: 1.3 }], ["Smallcap 100", "smallcap", { colour: INK2, width: 1.3, dash: [4, 3] }]];
   let current = first;
   const prices = new Pane(group, {
-    title: "Three indices, start = 100", note: "Nifty bold, Midcap thin, Smallcap dashed", kind: "tall", ticks: 4,
-    range(a, b) { const all = styles.flatMap(([, k]) => extent(E[k], a, b).map(v => 100 * v / E[k][a])); return [Math.min(...all) - 1, Math.max(...all) + 1]; },
-    read: i => styles.map(([n, k]) => `${n.split(" ")[0]} ${number(rebased(E[k], i), 1)}`).join("   "),
+    title: "Nifty 50, start = 100", kind: "tall", ticks: 4,
+    range(a, b) { return extent(E.nifty, a, b).map((v, n) => 100 * v / E.nifty[a] + (n ? 4 : -2)); },
+    read: i => number(100 * E.nifty[i] / E.nifty[group.from], 1), follow: i => 100 * E.nifty[i] / E.nifty[group.from],
     paint(p) {
-      styles.forEach(([, k, style]) => p.line(E[k].slice(p.group.from, p.group.to + 1).map(v => v == null ? null : 100 * v / E[k][p.group.from]), { offset: p.group.from, ...style }));
-      p.mark(current.shock, "Shock");
+      const from = p.group.from, line = E.nifty.slice(from, p.group.to + 1).map(v => 100 * v / E.nifty[from]);
+      p.glow(line, { offset: from }); p.line(line, { offset: from, width: 2.5 }); p.mark(current.shock, "Shock");
     },
   });
-  const lanes = new Pane(group, { title: "Regime today", note: "HMM", kind: "lanes", read: i => [swatch(TOP_TODAY[i]), `${REGIMES[TOP_TODAY[i]]} ${percent(today(i)[TOP_TODAY[i]])}`], paint: p => p.lanes(E.hmm) });
-  const held = new Pane(group, {
-    title: "Shares held", note: "set by the regime the evening before", levels: [40, 70, 100], range: () => [35, 105], format: v => `${v}%`,
-    read: i => `${number(E.equityHmm[i - 1], 0)}%`, follow: i => E.equityHmm[i - 1],
-    paint: p => p.line(E.equityHmm, { offset: 1, step: true }),
+  const belief = new Pane(group, {
+    title: "Chance of Risk-Off that day", levels: [0, 500, 1000], range: () => [0, 1000], format: v => `${v / 10}%`,
+    read: i => percent(E.hmm[OFF][i]), follow: i => E.hmm[OFF][i], paint: p => p.danger(E.hmm[OFF]),
   });
-  const detail = el("div", { class: "cols" });
+  const held = new Pane(group, {
+    title: "Shares held by the engine", levels: [40, 70, 100], range: () => [32, 108], format: v => `${v}%`,
+    read: i => `${number(E.equityHmm[i - 1], 0)}%`, follow: i => E.equityHmm[i - 1], paint: p => p.line(E.equityHmm, { offset: 1, step: true, width: 2 }),
+  });
+  const top = el("div"), detail = el("div", { class: "cols" });
 
   function show(n) {
     current = E.cases[n];
     buttons.forEach((b, k) => b.setAttribute("aria-pressed", String(k === n)));
     group.min = current.from; group.max = current.to; group.pinned = current.shock;
     group.window(current.from, current.to); group.point(current.shock);
-    const f = current.facts;
+    const f = current.facts, m = current.overlay.find(r => r[0] === "Multi-cap");
+    top.replaceChildren(numbers([[number(m[3], 1) + "%", "Worst fall with the engine", `${number(m[1], 1)}% holding everything`],
+      [signed(m[6], 1) + "%", "Result at the end", `${signed(m[4], 1)}% holding everything`],
+      [signed(m[6] - m[5], 1), "Points gained by its timing", "against always holding 75%"]]));
     detail.replaceChildren(
-      box("Who noticed first?", "Trading days from the shock to each signal. Left of zero means before it.", reactions(current),
-        el("p", { class: "note" }, `The evening before, the HMM read ${current.before}. Worst day for Nifty: ${number(f["Nifty worst day %"], 1)}%. VIX went from ${f["VIX start"]} to ${f["VIX peak close"]}.`)),
-      box("On ₹100 crore", "75% is what the engine held on average over 2012 to 2024, so the last two columns differ mainly in timing.",
-        grid(["Portfolio", "Hold everything", "Hold 75%", "Engine"], current.overlay.flatMap(r => [
-          [`${r[0]}, worst fall`, ...r.slice(1, 4).map(v => number(v, 1) + "%")], [`${r[0]}, end result`, ...r.slice(4).map(v => signed(v, 1) + " cr")]])),
-        el("p", { class: "note" }, "Trading costs of 0.10% are included. Multi-cap is half Nifty 50, a quarter Midcap 100 and a quarter Smallcap 100.")));
+      box("Who noticed first?", "Trading days from the shock to each signal.", reactions(current)),
+      box("On ₹100 crore", `Before the shock the HMM read ${current.before}. Nifty's worst day was ${number(f["Nifty worst day %"], 1)}%.`,
+        grid(["Portfolio", "Hold all", "Hold 75%", "Engine"], current.overlay.flatMap(r => [
+          [`${r[0]}, worst fall`, ...r.slice(1, 4).map(v => number(v, 1) + "%")], [`${r[0]}, result`, ...r.slice(4).map(v => signed(v, 1) + " cr")]]))));
   }
-  root.append(el("div", { class: "controls" }, el("div", { class: "set" }, buttons)),
-    el("div", { class: "stack case" }, prices.node, lanes.node, held.node, new DateAxis(group).node), detail);
+  root.append(el("div", { class: "pills" }, buttons), top,
+    el("section", { class: "card" }, el("div", { class: "stack case" }, prices.node, belief.node, held.node, new DateAxis(group).node)), detail,
+    el("p", { class: "note" }, "Trading costs of 0.10% are included. The mix is half Nifty 50, a quarter Midcap 100 and a quarter Smallcap 100. 75% is what the engine held on average from 2012 to 2024."));
   show(2);
   return { group };
 }
@@ -208,8 +202,8 @@ function reactions(c) {
 function buildBacktest(root) {
   const L = E.luck;
   root.append(finding("It made the ride smoother, but its timing did not beat a fixed mix",
-    `Over 2019 to 2024 the worst fall was ${number(E.full["Engine ensemble"].fall, 1)}% against ${number(E.full["Hold 100%"].fall, 1)}% for holding everything. Most of that comes from owning fewer shares. On the unseen years, 2022 to 2024, a fixed 74% in shares did better than the engine.`));
-  const lines = [["Engine ensemble", "Engine", { width: 2 }], ["Static for ensemble", "Fixed 74%", { colour: INK2, width: 1.3, dash: [5, 3] }], ["Hold 100%", "Hold everything", { colour: INK3, width: 1.2 }]];
+    "The fair rival is a fixed mix that always holds 74% in shares, the same as the engine's average. Then only timing can make a difference."));
+  const lines = [["Engine ensemble", "Engine", { width: 2.5 }], ["Static for ensemble", "Fixed 74%", { colour: INK2, width: 1.6, dash: [5, 4] }], ["Hold 100%", "Hold everything", { colour: "#59637a", width: 1.6 }]];
   const group = new Group({ from: START, to: END, min: START, max: END, cursor: END });
   let growth = {}, falls = {};
   const compute = () => lines.forEach(([key]) => {
@@ -219,7 +213,7 @@ function buildBacktest(root) {
   const readAll = (table, digits, unit = "") => i => lines.map(([k, n]) => `${n} ${number(table()[k][i - group.from], digits)}${unit}`).join("   ");
   const span = table => () => { const v = lines.flatMap(([k]) => extent(table()[k], 0, table()[k].length - 1)); return [Math.min(...v), Math.max(...v)]; };
   const money = new Pane(group, {
-    title: "₹100 became", note: "engine bold, fixed mix dashed, hold thin", kind: "tall", log: true, ticks: 4, range: () => { const [a, b] = span(() => growth)(); return [a * .98, b * 1.03]; },
+    title: "₹100 became", kind: "tall", log: true, ticks: 4, range: () => { const [a, b] = span(() => growth)(); return [a * .98, b * 1.03]; },
     read: readAll(() => growth, 0), follow: i => growth["Engine ensemble"][i - group.from],
     paint: p => [...lines].reverse().forEach(([k, , style]) => p.line(growth[k], { offset: group.from, ...style })),
   });
@@ -233,14 +227,18 @@ function buildBacktest(root) {
     read: i => `${number(E.equity[i - START], 0)}%`, follow: i => E.equity[i - START], paint: p => p.line(E.equity, { offset: START, step: true }),
   });
 
-  const results = el("div");
-  const buttons = [["All tested years, 2019 to 2024", START, E.full], ["Unseen years, 2022 to 2024", E.setStart, E.unseen]].map(([text, from, table], n, all) =>
+  const results = el("div"), scores = el("div");
+  const buttons = [["2019 to 2024", START, E.full], ["2022 to 2024, unseen", E.setStart, E.unseen]].map(([text, from, table], n, all) =>
     el("button", { type: "button", onclick: () => choose(n, from, table) }, text));
   function choose(n, from, table) {
     buttons.forEach((b, k) => b.setAttribute("aria-pressed", String(k === n)));
     group.min = from; group.from = from; group.to = END; group.pinned = END; compute(); group.draw(); group.point(END);
-    const rows = [["Engine ensemble", "Engine, four-model blend"], ["Static for ensemble", "Fixed 74% in shares"], ["Engine HMM", "Engine, HMM only"], ["Hold 100%", "Hold everything"]];
-    results.replaceChildren(grid(["Strategy", "Return a year", "Swing a year", "Sharpe", "Worst fall", "IR vs fixed mix"], rows.map(([k, name]) => {
+    const rows = [["Engine ensemble", "Engine, blend"], ["Static for ensemble", "Fixed 74%"], ["Engine HMM", "Engine, HMM only"], ["Hold 100%", "Hold everything"]];
+    const e = table["Engine ensemble"], f = table["Static for ensemble"], h = table["Hold 100%"];
+    results.replaceChildren(numbers([[number(e.fall, 1) + "%", "Worst fall", `${number(f.fall, 1)}% fixed mix, ${number(h.fall, 1)}% holding everything`],
+      [number(e.cagr, 1) + "%", "Return a year", `${number(f.cagr, 1)}% fixed mix, ${number(h.cagr, 1)}% holding everything`],
+      [number(e.sharpe, 2), "Sharpe ratio", `${number(f.sharpe, 2)} fixed mix, ${number(h.sharpe, 2)} holding everything`]]));
+    scores.replaceChildren(grid(["Strategy", "Return a year", "Swing a year", "Sharpe", "Worst fall", "IR"], rows.map(([k, name]) => {
       const r = table[k]; return [name, number(r.cagr, 1) + "%", number(r.vol, 1) + "%", number(r.sharpe, 2), number(r.fall, 1) + "%", r.ir == null ? "" : number(r.ir, 2)];
     }), { mark: 0 }));
   }
@@ -255,25 +253,27 @@ function buildBacktest(root) {
   const vGroup = new Group({ from: START, to: END, min: START, max: END, cursor: E.var.filter(v => v[3])[2][0] });
   const nearest = i => E.var.reduce((a, b) => Math.abs(b[0] - i) < Math.abs(a[0] - i) ? b : a);
   const risk = new Pane(vGroup, {
-    title: "Next month's return", note: "line is the forecast 1-in-20 bad month, white bars fell below it", ticks: 4, format: v => `${number(v)}%`,
+    title: "Next month", ticks: 4, format: v => `${number(v)}%`,
     range: () => [-21, 29], read: i => { const v = nearest(i); return `From ${longDate(v[0])}: ${signed(v[2])}%, limit ${number(v[1], 1)}%`; },
     paint(p) {
       const x = p.ctx, zero = p.y(0), wide = Math.max(2, (p.w - GUTTER) / E.var.length * .5);
       for (const [i, limit, real, broke] of E.var) {
-        x.fillStyle = broke ? INK : "#565d65"; x.fillRect(p.x(i) - wide / 2, Math.min(zero, p.y(real)), wide, Math.max(1, Math.abs(p.y(real) - zero)));
+        x.fillStyle = broke ? INK : "#3a4254"; x.fillRect(p.x(i) - wide / 2, Math.min(zero, p.y(real)), wide, Math.max(1, Math.abs(p.y(real) - zero)));
         x.fillStyle = INK; x.fillRect(p.x(i) - wide, p.y(limit) - 1, wide * 2, 2);
       }
     },
   });
 
   const years = [2019, 2020, 2021, 2022, 2023, 2024];
-  root.append(el("div", { class: "controls" }, el("div", { class: "set" }, buttons)), results,
-    el("div", { class: "stack test" }, money.node, under.node, held.node, new DateAxis(group).node),
+  const key = el("ul", { class: "legend lines" }, ["Engine", "Fixed 74%", "Hold everything"].map((n, k) => el("li", {}, el("i", { class: `line l${k}` }), n)));
+  root.append(el("div", { class: "pills" }, buttons), results,
+    el("section", { class: "card" }, key, el("div", { class: "stack test" }, money.node, under.node, held.node, new DateAxis(group).node)),
     el("div", { class: "cols" },
-      box("Skill or luck?", "Edge over the fixed mix, as an information ratio, with the range that covers 90% of 2,000 reshuffled histories.", luck,
-        el("p", { class: "note" }, `The range crosses zero, so this is not proof of skill. Without the Covid crash the ratio falls to ${number(L.noCovid, 2)}: nearly all of the edge came from one event.`)),
-      box("Year by year", "Return in percent.", grid(["Strategy", ...years.map(String)], lines.map(([k, n]) => [n, ...E.byYear[k].map(v => signed(v))]), { mark: 0 }))),
-    box("Does the risk forecast hold?", `The model learned up to 2018, then forecast one bad-month limit every 21 trading days. ${breaches} of ${E.var.length} months broke it. A perfect 5% limit would break about ${(E.var.length * .05).toFixed(1)} times.`,
+      box("Skill or luck?", "Its edge over the fixed mix, and the range that holds 90% of 2,000 reshuffled histories.", luck,
+        el("p", { class: "note" }, `The range includes zero, so this is no proof of skill. Without the Covid crash the ratio is ${number(L.noCovid, 2)}. Nearly all of the edge came from one event.`)),
+      box("All strategies", "IR is the edge over a fixed mix. Above zero is better.", scores,
+        more("Year by year", grid(["Strategy", ...years.map(String)], lines.map(([k, n]) => [n, ...E.byYear[k].map(v => signed(v))]), { mark: 0 })))),
+    box("Does the risk warning hold?", `Each month it set a limit for a 1-in-20 bad month. ${breaches} of ${E.var.length} months fell below it. A perfect limit would give ${(E.var.length * .05).toFixed(1)}.`,
       el("div", { class: "stack one" }, risk.node, new DateAxis(vGroup).node)));
   choose(0, START, E.full);
   return { group };
@@ -304,7 +304,7 @@ function buildMethod(root) {
   root.append(finding("How it works, and where it breaks", "Seven steps from raw prices to a position, each in its own notebook."),
     el("ol", { class: "steps" }, steps.map(([name, text, ...books]) => el("li", {}, el("h3", {}, name), el("p", {}, text),
       el("p", { class: "links" }, books.map(([f, t]) => book(f, t)))))),
-    box("Limits", null, el("dl", { class: "limits" }, limits.map(([t, d]) => el("div", {}, el("dt", {}, t), el("dd", {}, d))))),
+    box("What to doubt", null, el("dl", { class: "limits" }, limits.map(([t, d]) => el("div", {}, el("dt", {}, t), el("dd", {}, d))))),
     box("Keys on the monitor", null, el("dl", { class: "keys" }, [["← →", "one day"], ["Shift ← →", "one month"], ["[ ]", "last or next event"], ["Space", "replay"], ["H", "hide the future"], ["1 to 6", "switch screen"]]
       .map(([k, t]) => el("div", {}, el("dt", {}, k), el("dd", {}, t))))),
     el("p", { class: "note colophon" }, `Engine output ${E.version}. Research by Aryan Yadav. The code for this screen is in the same repository, with a script that recomputes every score from the CSV files.`));
