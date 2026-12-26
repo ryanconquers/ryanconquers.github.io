@@ -2,7 +2,7 @@
    opens the same screen on the same day: #monitor/2020-03-12 */
 "use strict";
 
-const VIEWS = [["monitor", "Monitor", buildMonitor], ["models", "Models", buildModels], ["confidence", "Confidence", buildConfidence],
+const VIEWS = [["intro", "Intro", buildIntro], ["monitor", "Monitor", buildMonitor], ["models", "Models", buildModels], ["confidence", "Confidence", buildConfidence],
   ["stress", "Stress", buildStress], ["backtest", "Backtest", buildBacktest], ["method", "Method", buildMethod]];
 const built = {};
 let active = null;
@@ -11,7 +11,7 @@ const tabs = VIEWS.map(([id, name]) => el("a", { href: `#${id}` }, name));
 document.querySelector("nav").append(...tabs);
 
 function open() {
-  const [id, place] = location.hash.slice(1).split("/");
+  const [id, place, extra] = location.hash.slice(1).split("/");
   const n = Math.max(0, VIEWS.findIndex(v => v[0] === id)), [name, , build] = VIEWS[n];
   const root = document.getElementById("screen-" + name);
   if (active && active !== name) built[active].leave?.();
@@ -22,13 +22,13 @@ function open() {
   if (active !== name) scrollTo(0, 0);
   active = name;
   document.body.dataset.view = name;
-  built[name].open?.(place);
+  built[name].open?.(place, extra);
 }
 
 addEventListener("hashchange", open);
 addEventListener("keydown", e => {
   if (e.ctrlKey || e.metaKey || e.altKey || e.target.matches("input")) return;
-  if (e.key >= "1" && e.key <= "6") { location.hash = VIEWS[e.key - 1][0]; return; }
+  if (e.key >= "1" && e.key <= "7") { location.hash = VIEWS[e.key - 1][0]; return; }
   if (e.key === " " && e.target.matches("button, a")) return;
   const act = built[active].keys?.[e.key.length === 1 ? e.key.toLowerCase() : e.key];
   if (act) { act(e); e.preventDefault(); }

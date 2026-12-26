@@ -305,7 +305,7 @@ function buildMethod(root) {
     el("ol", { class: "steps" }, steps.map(([name, text, ...books]) => el("li", {}, el("h3", {}, name), el("p", {}, text),
       el("p", { class: "links" }, books.map(([f, t]) => book(f, t)))))),
     box("What to doubt", null, el("dl", { class: "limits" }, limits.map(([t, d]) => el("div", {}, el("dt", {}, t), el("dd", {}, d))))),
-    box("Keys on the monitor", null, el("dl", { class: "keys" }, [["← →", "one day"], ["Shift ← →", "one month"], ["[ ]", "last or next event"], ["Space", "replay"], ["H", "hide the future"], ["1 to 6", "switch screen"]]
+    box("Keys on the monitor", null, el("dl", { class: "keys" }, [["← →", "one day"], ["Shift ← →", "one month"], ["[ ]", "last or next event"], ["Space", "replay"], ["H", "hide the future"], ["1 to 7", "switch screen"]]
       .map(([k, t]) => el("div", {}, el("dt", {}, k), el("dd", {}, t))))),
     el("p", { class: "note colophon" }, `Engine output ${E.version}. Research by Aryan Yadav. The code for this screen is in the same repository, with a script that recomputes every score from the CSV files.`));
   return {};

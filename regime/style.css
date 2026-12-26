@@ -112,6 +112,36 @@ dd { margin: 0; }
 .events button:hover time { color: var(--ink); }
 @media (min-width: 1100px) and (min-height: 700px) { .first { height: calc(100vh - 64px - 20px); } }
 
+/* ---- opening page ---- */
+.cover { text-align: center; padding: clamp(36px, 7vh, 84px) 0 0; display: grid; justify-items: center; }
+.cover h1 { font-size: clamp(42px, 7vw, 104px); max-width: 13ch; text-wrap: balance; letter-spacing: -.045em; }
+.cover p { font-size: clamp(17px, 1.5vw, 20px); color: var(--ink2); max-width: 58ch; margin: 24px 0 28px; text-wrap: pretty; }
+.actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.button { display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 22px; border-radius: 24px; background: var(--ink); color: var(--paper); font-weight: 550; text-decoration: none; }
+.button:hover { background: #fff; }
+.button svg { width: 18px; height: 18px; fill: currentColor; margin-left: -4px; }
+.button.plain { background: var(--raised); color: var(--ink); }
+.button.plain:hover { background: #283040; }
+.cover-scene { margin: 0; }
+.cover-scene .scene { height: clamp(320px, 56vh, 560px); }
+.cover-scene figcaption { text-align: center; }
+.part { padding-top: clamp(56px, 9vh, 104px); display: grid; gap: 24px; grid-template-columns: minmax(0, 1fr); }
+.part h2 { font-size: clamp(28px, 3vw, 42px); font-weight: 600; letter-spacing: -.035em; line-height: 1.1; }
+.part header p { font-size: clamp(17px, 1.5vw, 20px); color: var(--ink2); max-width: 64ch; margin-top: 14px; text-wrap: pretty; }
+.part.last { padding-bottom: 40px; }
+.moods { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--gap); }
+.moods li { background: linear-gradient(color-mix(in srgb, var(--mood) 26%, var(--card)), var(--card) 62%); border-radius: 14px; padding: 22px; display: flex; flex-direction: column; min-height: 250px; }
+.moods h3 { font-size: 21px; font-weight: 600; letter-spacing: -.02em; }
+.moods p { color: var(--ink2); margin-top: 8px; }
+.moods .share { margin-top: auto; padding-top: 16px; }
+.moods .share b { font-size: 34px; letter-spacing: -.03em; color: var(--ink); }
+.steps.three li { grid-column: span 4; }
+.doors { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); }
+.doors a { display: grid; background: var(--card); border-radius: 14px; padding: 18px 22px; text-decoration: none; }
+.doors a:hover { background: var(--raised); }
+.doors b { font-size: 17px; }
+.doors span { color: var(--ink2); }
+
 /* ---- tables ---- */
 table { border-collapse: collapse; width: 100%; }
 th { font-weight: 400; text-align: left; }
@@ -186,6 +216,9 @@ figcaption b { color: var(--ink); }
   .main { grid-template-columns: minmax(0, 1fr); }
   .chart { grid-template-rows: auto 300px 118px 24px; }
   .steps li, .steps li:nth-child(n + 5) { grid-column: span 6; }
+  .moods { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .moods li { grid-column: span 2; min-height: 220px; }
+  .moods li:nth-child(n + 4) { grid-column: span 3; }
   .top p span { display: none; }
 }
 @media (max-width: 720px) {
@@ -208,6 +241,8 @@ figcaption b { color: var(--ink); }
   .stack.test { grid-template-rows: 260px 140px 100px 24px; }
   .steps { grid-template-columns: minmax(0, 1fr); }
   .steps li, .steps li:nth-child(n + 5) { grid-column: auto; }
+  .moods, .doors { grid-template-columns: minmax(0, 1fr); }
+  .moods li, .moods li:nth-child(n + 4), .steps.three li { grid-column: auto; min-height: 0; }
   .bars > div { grid-template-columns: 96px 1fr 50px; gap: 10px; }
   .reaction { grid-template-columns: 134px 1fr 70px; gap: 8px; font-size: 14px; }
 }

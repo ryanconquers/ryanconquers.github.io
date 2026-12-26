@@ -172,7 +172,10 @@ function buildMonitor(root) {
       "[": () => jump(-1), "]": () => jump(1), h: () => blind(!group.hide), " ": () => replay(),
     },
     leave: stop,
-    open: iso => { if (/^\d{4}-\d\d-\d\d$/.test(iso || "")) group.pin(dayOf(iso)); },
+    open(iso, extra) {
+      if (/^\d{4}-\d\d-\d\d$/.test(iso || "")) group.pin(dayOf(iso));
+      if (extra === "play" && !timer) replay();
+    },
     place: () => isoDate(group.pinned),
   };
 }
